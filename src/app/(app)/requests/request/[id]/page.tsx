@@ -129,16 +129,14 @@ export default function ServiceRequestFormPage() {
           urgency: existingRequest.urgency,
           materials: existingRequest.materials,
           quantity: existingRequest.quantity,
-          date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : undefined,
+          date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : new Date(),
           timeSlot: "morning", // Mock data
           address: mockUser.address, // Mock data
           specialInstructions: "", // Mock data
         });
       }
     }
-  // `reset` is intentionally omitted from the dependency array to prevent an infinite re-render loop.
-  // The form should only reset when the `requestId` changes.
-  }, [isNew, requestId]);
+  }, [isNew, requestId, reset]);
 
   /**
    * Handles form submission, logs the data, and navigates back to the requests list.
@@ -315,7 +313,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select quantity"/>
-                            </SelectTrigger>
+                            </Trigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="small">1 Bin/Bag</SelectItem>
