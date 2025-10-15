@@ -11,7 +11,7 @@ export type CollectionRequest = {
   id: string;
   userId: string;
   type: 'waste' | 'recycling';
-  material?: 'plastic' | 'paper' | 'metal';
+  material?: 'plastic' | 'paper' | 'glass' | 'metal' | 'other';
   location: { lat: number; lng: number };
   status: 'pending' | 'in-progress' | 'completed' | 'cancelled';
   requestedAt: Date;
@@ -22,7 +22,7 @@ export type CollectionRequest = {
 export type IncidentReport = {
   id: string;
   userId: string;
-  type: 'overflow' | 'illegal-dumping' | 'damaged-bin';
+  type: 'overflow' | 'illegal-dumping' | 'damaged-bin' | 'overflowing-bin' | 'abandoned-waste' | 'other';
   description: string;
   location: { lat: number; lng: number };
   imageUrl?: string;
