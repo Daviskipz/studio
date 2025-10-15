@@ -92,7 +92,7 @@ export default function ReportFormPage() {
         }
       }
     }
-  }, [isNew, reportId]);
+  }, [isNew, reportId, reset]);
 
 
   function onSubmit(values: ReportFormValues) {
