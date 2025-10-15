@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -41,14 +42,15 @@ export default function RequestsPage() {
 
   // In a real app, these would be API calls.
   const addRequest = () => {
+    const now = new Date();
     const newRequest: CollectionRequest = {
-      id: `req-${Date.now()}`,
+      id: `req-${now.getTime()}`,
       userId: mockUser.id,
       type: "waste",
       location: { lat: 34.0522, lng: -118.2437 },
       status: "pending",
-      requestedAt: new Date(),
-      scheduledFor: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      requestedAt: now,
+      scheduledFor: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
     }
     setRequests(prev => [newRequest, ...prev])
   }
