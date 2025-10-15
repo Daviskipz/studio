@@ -1,7 +1,6 @@
 "use server";
 
 import { z } from "zod";
-import { analyzeFeedbackSentiment } from "@/ai/flows/analyze-feedback-sentiment";
 
 const feedbackSchema = z.object({
   message: z.string().min(10, "Message must be at least 10 characters long."),
@@ -36,23 +35,15 @@ export async function submitFeedback(
     };
   }
 
-  const { message } = validatedFields.data;
-
   try {
-    const analysis = await analyzeFeedbackSentiment({
-      feedbackMessage: message,
-    });
-    
-    // In a real app, you would save the feedback and analysis to a database here.
+    // In a real app, you would save the feedback to a database here.
     console.log("Feedback submitted:", validatedFields.data);
-    console.log("Sentiment analysis:", analysis);
 
     return {
       message: "Thank you for your feedback!",
-      analysis,
     };
   } catch (error) {
-    console.error("Error analyzing sentiment:", error);
+    console.error("Error submitting feedback:", error);
     return {
       message: "Error: Could not submit feedback.",
     };

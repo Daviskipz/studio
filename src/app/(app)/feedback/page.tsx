@@ -35,31 +35,6 @@ function SubmitButton() {
   );
 }
 
-function SentimentResult({ analysis }: { analysis: FormState["analysis"] }) {
-    if (!analysis) return null;
-
-    const sentimentIcon = () => {
-        switch (analysis.sentiment) {
-            case "positive": return <Smile className="h-5 w-5 text-green-500" />;
-            case "negative": return <Frown className="h-5 w-5 text-red-500" />;
-            default: return <Meh className="h-5 w-5 text-yellow-500" />;
-        }
-    }
-
-    return (
-        <Alert>
-            <AlertTitle className="flex items-center gap-2">
-                {sentimentIcon()}
-                Sentiment Analysis Result
-            </AlertTitle>
-            <AlertDescription>
-                <p>Our AI has determined the sentiment of your feedback is <span className="font-semibold capitalize">{analysis.sentiment}</span> with a confidence of {Math.round(analysis.confidence * 100)}%.</p>
-                <p className="text-xs text-muted-foreground mt-2">This helps us quickly categorize and address feedback. Thank you!</p>
-            </AlertDescription>
-        </Alert>
-    )
-}
-
 export default function FeedbackPage() {
   const [state, formAction] = useFormState(submitFeedback, initialState);
   const { toast } = useToast();
@@ -128,7 +103,6 @@ export default function FeedbackPage() {
                 <p className="text-sm text-destructive">{state.errors.rating}</p>
               )}
             </div>
-            {state.analysis && <SentimentResult analysis={state.analysis} />}
           </CardContent>
           <CardFooter>
             <SubmitButton />
