@@ -95,7 +95,7 @@ export default function ReportFormPage() {
         }
       }
     }
-  }, [isNew, reportId, form]);
+  }, [isNew, reportId, form.reset]);
 
 
   function onSubmit(values: ReportFormValues) {
@@ -329,5 +329,3 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-
-    
