@@ -74,12 +74,14 @@ export default function ReportFormPage() {
     disabled: isViewMode,
   });
 
+  const { reset } = form;
+
   useEffect(() => {
     if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       if (existingReport) {
         setReport(existingReport);
-        form.reset({
+        reset({
            description: existingReport.description || "",
            type: existingReport.type as any,
            address: mockUser.address, 
@@ -90,7 +92,7 @@ export default function ReportFormPage() {
         }
       }
     }
-  }, [isNew, reportId, form.reset]);
+  }, [isNew, reportId, reset]);
 
 
   function onSubmit(values: ReportFormValues) {
@@ -120,10 +122,10 @@ export default function ReportFormPage() {
   }
 
   const pageTitle = isViewMode 
-    ? `View Report: #${report?.id}` 
+    ? `View Report: #${report?.id?.substring(0, 7)}` 
     : isNew 
     ? "New Incident Report" 
-    : `Update Report: #${report?.id}`;
+    : `Update Report: #${report?.id?.substring(0, 7)}`;
     
   const pageDescription = isViewMode
     ? "Read-only summary of the incident report."
