@@ -124,7 +124,7 @@ export default function ServiceRequestFormPage() {
         });
       }
     }
-  }, [isNew, requestId]);
+  }, [isNew, requestId, reset]);
 
   function onSubmit(values: RequestFormValues) {
     console.log(values);
@@ -196,7 +196,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Urgency/Reason</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a reason" />
@@ -218,7 +218,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Bin Location</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select bin location" />
@@ -259,6 +259,7 @@ export default function ServiceRequestFormPage() {
                                     <FormControl>
                                       <Checkbox
                                         checked={field.value?.includes(item)}
+                                        disabled={form.formState.disabled}
                                         onCheckedChange={(checked) => {
                                           return checked
                                             ? field.onChange([...(field.value || []), item])
@@ -289,7 +290,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Quantity (Optional)</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select quantity"/>
@@ -325,6 +326,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <Button
                               variant={"outline"}
+                              disabled={field.disabled}
                               className={cn(
                                 "w-full pl-3 text-left font-normal",
                                 !field.value && "text-muted-foreground"
@@ -361,7 +363,7 @@ export default function ServiceRequestFormPage() {
                   render={({ field }) => (
                     <FormItem>
                         <FormLabel>Time Window</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
                             <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select a time window" />
@@ -427,3 +429,5 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+
+    
