@@ -39,6 +39,12 @@ import { format } from "date-fns"
 
 export default function RequestsPage() {
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests)
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   // In a real app, these would be API calls.
   const addRequest = () => {
@@ -84,7 +90,7 @@ export default function RequestsPage() {
               Manage your bin emptying and recycling pickup requests.
             </CardDescription>
           </div>
-          <Button size="sm" className="gap-1" onClick={addRequest}>
+          <Button size="sm" className="gap-1" onClick={addRequest} disabled={!isClient}>
             <PlusCircle className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               New Request
