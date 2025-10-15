@@ -6,6 +6,9 @@ import {
   PlusCircle,
   Trash,
   Pencil,
+  Eye,
+  MessageSquare,
+  XCircle,
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +25,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -32,13 +36,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 import { mockIncidentReports, mockUser } from "@/lib/data"
 import { IncidentReport } from "@/lib/types"
 import { format } from "date-fns"
 import Image from "next/image"
+import Link from "next/link"
 
 export default function DamagedBinsPage() {
   const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type === 'damaged-bin'))
+
+  const handleDelete = (reportId: string) => {
+    // In a real app, this would be an API call
+    setReports(reports.filter(report => report.id !== reportId));
+  }
 
   return (
     <Card>
@@ -50,11 +72,13 @@ export default function DamagedBinsPage() {
               Report and manage issues with damaged bins.
             </CardDescription>
           </div>
-          <Button size="sm" className="gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              Report Damaged Bin
-            </span>
+          <Button size="sm" className="gap-1" asChild>
+            <Link href="/bins/report/new">
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Report Damaged Bin
+              </span>
+            </Link>
           </Button>
         </div>
       </CardHeader>
@@ -98,25 +122,65 @@ export default function DamagedBinsPage() {
                   {format(report.reportedAt, "MMM d, yyyy")}
                 </TableCell>
                 <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        <span>Update Report</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Trash className="mr-2 h-4 w-4" />
-                        <span>Delete Report</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <AlertDialog>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/bins/report/${report.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
+                        </DropdownMenuItem>
+                        {report.status !== 'resolved' && (
+                          <DropdownMenuItem asChild>
+                            <Link href={`/bins/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Update Report</Link>
+                          </DropdownMenuItem>
+                        )}
+                        {report.status === 'resolved' && (
+                           <DropdownMenuItem asChild>
+                            <Link href={`/bins/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Re-open Report</Link>
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        {report.status === 'resolved' ? (
+                          <DropdownMenuItem>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Provide Feedback
+                          </DropdownMenuItem>
+                        ) : (
+                          <AlertDialogTrigger asChild>
+                            <DropdownMenuItem className="text-destructive">
+                              <XCircle className="mr-2 h-4 w-4" /> Cancel Report
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                        )}
+                         <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(report.id)}>
+                            <Trash className="mr-2 h-4 w-4" />
+                            <span>Delete Report</span>
+                         </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                     <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will cancel your report request. This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Back</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={() => handleDelete(report.id)}
+                        >
+                          Cancel Report
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </TableCell>
               </TableRow>
             ))}
