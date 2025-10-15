@@ -40,7 +40,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const reportSchema = z.object({
-  type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other"]),
+  type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other", "overflow"]),
   description: z.string().min(10, "Description must be at least 10 characters."),
   severity: z.enum(["low", "medium", "high"]).optional(),
   address: z.string().min(5, "Address seems too short."),
