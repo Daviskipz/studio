@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "app-background",
+      "description": "Futuristic clean city skyline for the app background.",
+      "imageUrl": "https://picsum.photos/seed/ecotrack/3840/2160",
+      "imageHint": "futuristic city"
+    }
+  ]
 }
