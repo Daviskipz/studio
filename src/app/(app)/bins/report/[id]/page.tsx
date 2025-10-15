@@ -79,8 +79,8 @@ export default function ReportFormPage() {
   useEffect(() => {
     if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
-      setReport(existingReport);
       if (existingReport) {
+        setReport(existingReport);
         form.reset({
            description: existingReport.description || "",
            // This is a simplification. In a real app you'd map the types correctly.
@@ -329,3 +329,5 @@ export default function ReportFormPage() {
     </Card>
   );
 }
+
+    
