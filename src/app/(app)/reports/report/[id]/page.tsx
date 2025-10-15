@@ -40,7 +40,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const reportSchema = z.object({
-  type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other", "overflow"]),
+  type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other"]),
   description: z.string().min(10, "Description must be at least 10 characters."),
   severity: z.enum(["low", "medium", "high"]).optional(),
   address: z.string().min(5, "Address seems too short."),
@@ -77,13 +77,13 @@ export default function ReportFormPage() {
   const { reset } = form;
 
   useEffect(() => {
-    if (!isNew && reportId) {
+    if (!isNew) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       if (existingReport) {
         setReport(existingReport);
         reset({
            description: existingReport.description || "",
-           type: existingReport.type as any,
+           type: existingReport.type,
            address: mockUser.address, 
            landmark: "" 
         });

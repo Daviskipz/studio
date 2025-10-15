@@ -119,14 +119,16 @@ export default function PickupRequestFormPage() {
     ? "Schedule New Pickup"
     : `Modify Pickup: ${request?.material ? request.material.charAt(0).toUpperCase() + request.material.slice(1) : ''} - ${request?.scheduledFor ? format(request.scheduledFor, 'MMM d, yyyy') : ''}`;
 
+  const pageDescription = isNew
+    ? "Fill out the form to schedule a new recycling pickup."
+    : "Update the details for your existing pickup request.";
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{pageTitle}</CardTitle>
         <CardDescription>
-          {isNew
-            ? "Fill out the form to schedule a new recycling pickup."
-            : "Update the details for your existing pickup request."}
+          {pageDescription}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -294,7 +296,7 @@ export default function PickupRequestFormPage() {
                                 <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select pickup location" />
-                                    </SelectTrigger>
+                                    </Trigger>
                                 </FormControl>
                                 <SelectContent>
                                     <SelectItem value="curbside">Curbside</SelectItem>
