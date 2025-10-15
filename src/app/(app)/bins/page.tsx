@@ -142,22 +142,16 @@ export default function DamagedBinsPage() {
                           </DropdownMenuItem>
                         )}
                         {report.status === 'resolved' && (
-                           <DropdownMenuItem asChild>
-                            <Link href={`/reports/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Re-open Report</Link>
+                           <DropdownMenuItem>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Provide Feedback
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
-                        {report.status === 'resolved' ? (
-                          <DropdownMenuItem>
-                            <MessageSquare className="mr-2 h-4 w-4" /> Provide Feedback
-                          </DropdownMenuItem>
-                        ) : (
-                          <AlertDialogTrigger asChild>
-                            <DropdownMenuItem className="text-destructive">
-                              <XCircle className="mr-2 h-4 w-4" /> Cancel Report
+                        <AlertDialogTrigger asChild>
+                            <DropdownMenuItem className="text-destructive" disabled={report.status === 'resolved'}>
+                                <XCircle className="mr-2 h-4 w-4" /> Cancel Report
                             </DropdownMenuItem>
-                          </AlertDialogTrigger>
-                        )}
+                        </AlertDialogTrigger>
                          <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(report.id)}>
                             <Trash className="mr-2 h-4 w-4" />
                             <span>Delete Report</span>

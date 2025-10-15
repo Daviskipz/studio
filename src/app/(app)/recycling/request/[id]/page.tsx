@@ -296,7 +296,7 @@ export default function PickupRequestFormPage() {
                                 <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select pickup location" />
-                                    </Trigger>
+                                    </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                     <SelectItem value="curbside">Curbside</SelectItem>
