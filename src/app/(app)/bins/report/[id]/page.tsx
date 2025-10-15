@@ -76,12 +76,14 @@ export default function ReportFormPage() {
     disabled: isViewMode,
   });
 
+  const { reset } = form;
+
   useEffect(() => {
     if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       if (existingReport) {
         setReport(existingReport);
-        form.reset({
+        reset({
            description: existingReport.description || "",
            // This is a simplification. In a real app you'd map the types correctly.
            binType: "general",
@@ -95,7 +97,7 @@ export default function ReportFormPage() {
         }
       }
     }
-  }, [isNew, reportId, form.reset]);
+  }, [isNew, reportId, reset]);
 
 
   function onSubmit(values: ReportFormValues) {
