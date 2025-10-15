@@ -82,7 +82,7 @@ export default function PickupRequestFormPage() {
     },
   });
 
-  const { watch, reset } = form;
+  const { watch } = form;
   const watchMaterial = watch("material");
   const watchPickupLocation = watch("pickupLocation");
 
@@ -91,7 +91,7 @@ export default function PickupRequestFormPage() {
       const existingRequest = mockCollectionRequests.find((r) => r.id === requestId);
       if (existingRequest) {
         setRequest(existingRequest);
-        reset({
+        form.reset({
           material: existingRequest.material,
           quantity: "medium", // This is mock data, would be on request in real app
           date: existingRequest.scheduledFor,
@@ -102,7 +102,7 @@ export default function PickupRequestFormPage() {
         });
       }
     }
-  }, [isNew, requestId, reset]);
+  }, [isNew, requestId, form]);
 
   function onSubmit(values: PickupFormValues) {
     console.log(values);
