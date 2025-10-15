@@ -64,42 +64,39 @@ export default function ReportFormPage() {
   const [report, setReport] = useState<IncidentReport | undefined>(undefined);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
+  const form = useForm<ReportFormValues>({
+    resolver: zodResolver(reportSchema),
+    defaultValues: {
+      description: "",
+      binType: "general",
+      address: mockUser.address,
+      contactMethod: "email",
+      specificPlacement: "",
+    },
+    disabled: isViewMode,
+  });
+
   useEffect(() => {
     if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       setReport(existingReport);
-      if (existingReport?.imageUrl) {
-        setPreviewImage(existingReport.imageUrl);
+      if (existingReport) {
+        form.reset({
+           description: existingReport.description || "",
+           // This is a simplification. In a real app you'd map the types correctly.
+           binType: "general",
+           condition: "usable",
+           address: mockUser.address,
+           specificPlacement: "",
+           contactMethod: "email",
+        });
+        if (existingReport.imageUrl) {
+          setPreviewImage(existingReport.imageUrl);
+        }
       }
     }
-  }, [isNew, reportId]);
+  }, [isNew, reportId, form]);
 
-  const form = useForm<ReportFormValues>({
-    resolver: zodResolver(reportSchema),
-    defaultValues: async () => {
-      if (!isNew) {
-        const existingReport = mockIncidentReports.find(
-          (r) => r.id === reportId
-        );
-        return {
-          description: existingReport?.description || "",
-          // This is a simplification. In a real app you'd map the types correctly.
-          binType: "general",
-          condition: "usable",
-          address: mockUser.address,
-          specificPlacement: "",
-          contactMethod: "email",
-        };
-      }
-      return {
-        description: "",
-        binType: "general",
-        address: mockUser.address,
-        contactMethod: "email",
-      };
-    },
-    disabled: isViewMode,
-  });
 
   function onSubmit(values: ReportFormValues) {
     console.log(values);
@@ -332,5 +329,3 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-
-    
