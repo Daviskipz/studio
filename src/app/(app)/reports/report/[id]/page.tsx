@@ -30,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { mockIncidentReports, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -41,13 +40,12 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const reportSchema = z.object({
+  type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other"]),
   description: z.string().min(10, "Description must be at least 10 characters."),
-  binType: z.enum(["recycling", "general", "garden"]),
-  condition: z.enum(["usable", "unusable", "missing"]).optional(),
-  photo: z.any().optional(),
+  severity: z.enum(["low", "medium", "high"]).optional(),
   address: z.string().min(5, "Address seems too short."),
-  specificPlacement: z.string().optional(),
-  contactMethod: z.enum(["email", "phone"]),
+  landmark: z.string().optional(),
+  photo: z.any().optional(),
 });
 
 type ReportFormValues = z.infer<typeof reportSchema>;
@@ -60,6 +58,7 @@ export default function ReportFormPage() {
   const reportId = params.id as string;
   const isNew = reportId === "new";
   const isViewMode = searchParams.get("view") === "true";
+  const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
 
   const [report, setReport] = useState<IncidentReport | undefined>(undefined);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -67,11 +66,10 @@ export default function ReportFormPage() {
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      description: "",
-      binType: "general",
-      address: mockUser.address,
-      contactMethod: "email",
-      specificPlacement: "",
+        type: defaultType,
+        description: "",
+        address: mockUser.address,
+        landmark: "",
     },
     disabled: isViewMode,
   });
@@ -83,28 +81,25 @@ export default function ReportFormPage() {
         setReport(existingReport);
         form.reset({
            description: existingReport.description || "",
-           // This is a simplification. In a real app you'd map the types correctly.
-           binType: "general",
-           condition: "usable",
-           address: mockUser.address,
-           specificPlacement: "",
-           contactMethod: "email",
+           type: existingReport.type as any, // simplify for mock data
+           address: mockUser.address, // simplify for mock data
+           landmark: "" // simplify for mock data
         });
         if (existingReport.imageUrl) {
           setPreviewImage(existingReport.imageUrl);
         }
       }
     }
-  }, [isNew, reportId, form.reset]);
+  }, [isNew, reportId, form]);
 
 
   function onSubmit(values: ReportFormValues) {
     console.log(values);
     toast({
       title: isNew ? "Report Submitted" : "Report Updated",
-      description: `Your report has been ${isNew ? 'filed' : 'updated'} successfully.`,
+      description: `Your incident report has been ${isNew ? 'filed' : 'updated'} successfully.`,
     });
-    router.push("/bins");
+    router.push(values.type === 'damaged-bin' ? "/bins" : "/reports");
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -127,13 +122,13 @@ export default function ReportFormPage() {
   const pageTitle = isViewMode 
     ? `View Report: #${report?.id}` 
     : isNew 
-    ? "New Damaged Bin Report" 
+    ? "New Incident Report" 
     : `Update Report: #${report?.id}`;
     
   const pageDescription = isViewMode
-    ? "Read-only summary of the report."
+    ? "Read-only summary of the incident report."
     : isNew
-    ? "Fill out the form to report a damaged municipal bin."
+    ? "Fill out the form to report a new incident."
     : "Update the details for your existing report.";
 
   return (
@@ -146,30 +141,14 @@ export default function ReportFormPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <fieldset className="space-y-4">
-              <legend className="text-lg font-medium">Problem Details</legend>
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description of Damage</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., The lid is completely broken off."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid md:grid-cols-2 gap-4">
-                <FormField
+              <legend className="text-lg font-medium">Incident Classification</legend>
+               <div className="grid md:grid-cols-2 gap-4">
+                 <FormField
                   control={form.control}
-                  name="binType"
+                  name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bin Type</FormLabel>
+                      <FormLabel>Incident Type</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -177,13 +156,15 @@ export default function ReportFormPage() {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a bin type" />
+                            <SelectValue placeholder="Select an incident type" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="recycling">Recycling Bin</SelectItem>
-                          <SelectItem value="general">General Waste Bin</SelectItem>
-                          <SelectItem value="garden">Garden Waste Bin</SelectItem>
+                          <SelectItem value="overflowing-bin">Overflowing Bin/Container</SelectItem>
+                          <SelectItem value="illegal-dumping">Illegal Dumping</SelectItem>
+                          <SelectItem value="abandoned-waste">Abandoned Waste (Bulk Items)</SelectItem>
+                           <SelectItem value="damaged-bin">Damaged Bin</SelectItem>
+                          <SelectItem value="other">Other Environmental Concern</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -192,10 +173,10 @@ export default function ReportFormPage() {
                 />
                  <FormField
                   control={form.control}
-                  name="condition"
+                  name="severity"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Condition of Bin (Optional)</FormLabel>
+                      <FormLabel>Severity (Optional)</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -203,24 +184,67 @@ export default function ReportFormPage() {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a condition" />
+                            <SelectValue placeholder="Select a severity level" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="usable">Usable but damaged</SelectItem>
-                          <SelectItem value="unusable">Completely unusable</SelectItem>
-                          <SelectItem value="missing">Missing</SelectItem>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="high">High Hazard</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </div>
+               </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description of Incident</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., A large mattress has been left on the corner of Main and 1st."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </fieldset>
 
             <fieldset className="space-y-4">
-                <legend className="text-lg font-medium">Photo Attachment (Optional)</legend>
+                <legend className="text-lg font-medium">Location and Visual Proof</legend>
+                 <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Incident Location/Address</FormLabel>
+                        <FormControl>
+                        <Input placeholder="123 Main St, Anytown" {...field} />
+                        </FormControl>
+                        <FormDescription>A map interface for dropping a pin would be ideal here for accuracy.</FormDescription>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="landmark"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Specific Landmark/Placement (Optional)</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g., Behind the old bank building" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
                 <FormField
                     control={form.control}
                     name="photo"
@@ -247,70 +271,6 @@ export default function ReportFormPage() {
                     </FormItem>
                     )}
                 />
-            </fieldset>
-
-            <fieldset className="space-y-4">
-              <legend className="text-lg font-medium">Location & Contact</legend>
-               <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Address / Location</FormLabel>
-                    <FormControl>
-                      <Input placeholder="123 Main St, Anytown" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="specificPlacement"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Specific Placement (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Next to the garage" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                        Provide extra details to help us find the bin.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="contactMethod"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel>Preferred Contact Method</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex space-x-4"
-                        disabled={field.disabled}
-                      >
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="email" />
-                          </FormControl>
-                          <FormLabel className="font-normal">Email ({mockUser.email})</FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="phone" />
-                          </FormControl>
-                          <FormLabel className="font-normal">Phone ({mockUser.phone})</FormLabel>
-                        </FormItem>
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </fieldset>
 
             <div className="flex justify-end gap-2">

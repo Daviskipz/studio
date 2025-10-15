@@ -6,6 +6,7 @@ import {
   PlusCircle,
   Trash,
   Pencil,
+  Eye,
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -32,13 +33,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { mockIncidentReports, mockUser } from "@/lib/data"
+import { mockIncidentReports } from "@/lib/data"
 import { IncidentReport } from "@/lib/types"
 import { format } from "date-fns"
 import Image from "next/image"
+import Link from "next/link"
 
 export default function ReportsPage() {
   const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type !== 'damaged-bin'))
+
+  const handleDelete = (reportId: string) => {
+    setReports(reports.filter(report => report.id !== reportId));
+  }
 
   return (
     <Card>
@@ -50,11 +56,13 @@ export default function ReportsPage() {
               Report and track overflowing bins or illegal dumping.
             </CardDescription>
           </div>
-          <Button size="sm" className="gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              New Report
-            </span>
+          <Button size="sm" className="gap-1" asChild>
+            <Link href="/reports/report/new">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                New Report
+                </span>
+            </Link>
           </Button>
         </div>
       </CardHeader>
@@ -85,6 +93,7 @@ export default function ReportsPage() {
                       height="64"
                       src={report.imageUrl}
                       width="64"
+                      data-ai-hint="waste overflow"
                     />
                   )}
                 </TableCell>
@@ -108,11 +117,13 @@ export default function ReportsPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        <span>Edit</span>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/reports/report/${report.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
+                       <DropdownMenuItem asChild>
+                        <Link href={`/reports/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Update Report</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(report.id)}>
                         <Trash className="mr-2 h-4 w-4" />
                         <span>Delete</span>
                       </DropdownMenuItem>

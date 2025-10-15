@@ -48,7 +48,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-import { mockIncidentReports, mockUser } from "@/lib/data"
+import { mockIncidentReports } from "@/lib/data"
 import { IncidentReport } from "@/lib/types"
 import { format } from "date-fns"
 import Image from "next/image"
@@ -73,7 +73,7 @@ export default function DamagedBinsPage() {
             </CardDescription>
           </div>
           <Button size="sm" className="gap-1" asChild>
-            <Link href="/bins/report/new">
+            <Link href="/reports/report/new?type=damaged-bin">
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Report Damaged Bin
@@ -133,16 +133,16 @@ export default function DamagedBinsPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
-                          <Link href={`/bins/report/${report.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
+                          <Link href={`/reports/report/${report.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
                         </DropdownMenuItem>
                         {report.status !== 'resolved' && (
                           <DropdownMenuItem asChild>
-                            <Link href={`/bins/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Update Report</Link>
+                            <Link href={`/reports/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Update Report</Link>
                           </DropdownMenuItem>
                         )}
                         {report.status === 'resolved' && (
                            <DropdownMenuItem asChild>
-                            <Link href={`/bins/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Re-open Report</Link>
+                            <Link href={`/reports/report/${report.id}`}><Pencil className="mr-2 h-4 w-4" /> Re-open Report</Link>
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
