@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -130,7 +131,7 @@ export default function ReportFormPage() {
     ? `View Report: #${report?.id}` 
     : isNew 
     ? "New Damaged Bin Report" 
-    : `Update Report: #${report?.id}`
+    : `Update Report: #${report?.id}`;
     
   const pageDescription = isViewMode
     ? "Read-only summary of the report."
@@ -206,7 +207,7 @@ export default function ReportFormPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a condition" />
-                          </Trigger>
+                          </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="usable">Usable but damaged</SelectItem>
@@ -331,3 +332,5 @@ export default function ReportFormPage() {
     </Card>
   );
 }
+
+    
