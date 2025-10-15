@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Card,
   CardContent,
@@ -15,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { submitFeedback, type FormState } from "@/lib/actions";
 import { Star } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { mockFeedback } from "@/lib/data";
 import { format } from "date-fns";
@@ -35,7 +35,7 @@ function SubmitButton() {
 }
 
 export default function FeedbackPage() {
-  const [state, formAction] = useFormState(submitFeedback, initialState);
+  const [state, formAction] = useActionState(submitFeedback, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
