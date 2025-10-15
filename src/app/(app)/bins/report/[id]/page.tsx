@@ -37,6 +37,7 @@ import { useEffect, useState } from "react";
 import { IncidentReport } from "@/lib/types";
 import { Upload, X } from "lucide-react";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 const reportSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters."),
@@ -205,7 +206,7 @@ export default function ReportFormPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a condition" />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="usable">Usable but damaged</SelectItem>
