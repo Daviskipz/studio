@@ -130,7 +130,7 @@ export default function ReportFormPage() {
     ? `View Report: #${report?.id}` 
     : isNew 
     ? "New Damaged Bin Report" 
-    : `Update Report: #${report?.id}`;
+    : `Update Report: #${report?.id}`
     
   const pageDescription = isViewMode
     ? "Read-only summary of the report."
