@@ -81,16 +81,16 @@ export default function ReportFormPage() {
         setReport(existingReport);
         form.reset({
            description: existingReport.description || "",
-           type: existingReport.type as any, // simplify for mock data
-           address: mockUser.address, // simplify for mock data
-           landmark: "" // simplify for mock data
+           type: existingReport.type as any,
+           address: mockUser.address, 
+           landmark: "" 
         });
         if (existingReport.imageUrl) {
           setPreviewImage(existingReport.imageUrl);
         }
       }
     }
-  }, [isNew, reportId, form]);
+  }, [isNew, reportId, form.reset]);
 
 
   function onSubmit(values: ReportFormValues) {
