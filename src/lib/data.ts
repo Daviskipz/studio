@@ -39,8 +39,8 @@ export const mockCollectionRequests: CollectionRequest[] = [
     urgency: 'standard',
     location: { lat: 34.0522, lng: -118.2437 },
     status: 'in-progress',
-    requestedAt: new Date(),
-    scheduledFor: new Date(new Date().getTime() + 2 * 24 * 60 * 60 * 1000), // 2 days from now
+    requestedAt: new Date('2024-07-29T11:00:00Z'),
+    scheduledFor: new Date('2024-08-02T08:00:00Z'),
   },
 ];
 
@@ -97,9 +97,9 @@ export const mockCollectionHistory: CollectionHistory[] = [
 ];
 
 export const mockNotifications: Notification[] = [
-  { id: 'notif-1', userId: 'user-1', message: 'Your bin emptying request is scheduled for Aug 1.', read: false, createdAt: new Date() },
-  { id: 'notif-2', userId: 'user-1', message: 'Collection services will be delayed on Labor Day.', read: false, createdAt: new Date(new Date().getTime() - 1 * 24 * 60 * 60 * 1000) },
-  { id: 'notif-3', userId: 'user-1', message: 'Your feedback has been received. Thank you!', read: true, createdAt: new Date(new Date().getTime() - 3 * 24 * 60 * 60 * 1000) },
+  { id: 'notif-1', userId: 'user-1', message: 'Your bin emptying request is scheduled for Aug 1.', read: false, createdAt: new Date('2024-07-29T10:00:00Z') },
+  { id: 'notif-2', userId: 'user-1', message: 'Collection services will be delayed on Labor Day.', read: false, createdAt: new Date('2024-07-28T10:00:00Z') },
+  { id: 'notif-3', userId: 'user-1', message: 'Your feedback has been received. Thank you!', read: true, createdAt: new Date('2024-07-26T10:00:00Z') },
 ];
 
 export const mockTruck: Truck = {
