@@ -57,7 +57,7 @@ export default function ReportFormPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
-  const reportId = params.id;
+  const reportId = params.id as string;
   const isNew = reportId === "new";
   const isViewMode = searchParams.get("view") === "true";
 
