@@ -35,6 +35,7 @@ import {
 import { mockCollectionRequests, mockUser } from "@/lib/data"
 import { CollectionRequest } from "@/lib/types"
 import { format } from "date-fns"
+import Link from "next/link"
 
 export default function RecyclingPage() {
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests.filter(r => r.type === 'recycling'))
@@ -54,6 +55,10 @@ export default function RecyclingPage() {
     }
   }
 
+  const handleDelete = (id: string) => {
+    setRequests(requests.filter(r => r.id !== id));
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -64,11 +69,13 @@ export default function RecyclingPage() {
               Schedule and manage your recycling pickups.
             </CardDescription>
           </div>
-          <Button size="sm" className="gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              New Pickup
-            </span>
+          <Button size="sm" className="gap-1" asChild>
+            <Link href="/recycling/request/new">
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                New Pickup
+              </span>
+            </Link>
           </Button>
         </div>
       </CardHeader>
@@ -112,11 +119,13 @@ export default function RecyclingPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        <span>Change Schedule</span>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/recycling/request/${request.id}`}>
+                            <Pencil className="mr-2 h-4 w-4" />
+                            <span>Change Schedule</span>
+                        </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDelete(request.id)}>
                         <Trash className="mr-2 h-4 w-4" />
                         <span>Cancel</span>
                       </DropdownMenuItem>
