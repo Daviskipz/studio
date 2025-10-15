@@ -37,10 +37,21 @@ import { mockCollectionRequests } from "@/lib/data"
 import { CollectionRequest } from "@/lib/types"
 import { format } from "date-fns"
 import Link from "next/link"
+import { useToast } from "@/hooks/use-toast"
 
+/**
+ * RecyclingPage component for displaying and managing recycling pickup requests.
+ */
 export default function RecyclingPage() {
+  // State to hold the list of recycling pickup requests.
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests.filter(r => r.type === 'recycling'))
+  const { toast } = useToast();
 
+  /**
+   * Determines the badge variant based on the request status.
+   * @param {CollectionRequest["status"]} status - The status of the request.
+   * @returns {string} The variant for the Badge component.
+   */
   const getStatusVariant = (status: CollectionRequest["status"]) => {
     switch (status) {
       case "completed":
@@ -56,10 +67,23 @@ export default function RecyclingPage() {
     }
   }
 
+  /**
+   * Handles the deletion of a request and shows a confirmation toast.
+   * @param {string} id - The ID of the request to delete.
+   */
   const handleDelete = (id: string) => {
     setRequests(requests.filter(r => r.id !== id));
+    toast({
+        title: "Pickup Cancelled",
+        description: "Your recycling pickup has been cancelled.",
+    })
   }
   
+  /**
+   * Formats the list of materials for display.
+   * @param {string[] | undefined} materials - The list of materials.
+   * @returns {string} The formatted string of materials.
+   */
   const formatMaterials = (materials?: string[]) => {
     if (!materials || materials.length === 0) return "N/A"
     return materials.map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(', ');
@@ -76,6 +100,7 @@ export default function RecyclingPage() {
             </CardDescription>
           </div>
           <Button size="sm" className="gap-1" asChild>
+            {/* The type=recycling query param pre-selects the 'Recycling' option in the form */}
             <Link href="/requests/request/new?type=recycling">
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -110,12 +135,13 @@ export default function RecyclingPage() {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {format(request.requestedAt, "MMM d, yyyy")}
+                  {format(new Date(request.requestedAt), "MMM d, yyyy")}
                 </TableCell>
                 <TableCell>
-                  {request.scheduledFor ? format(request.scheduledFor, "MMM d, yyyy") : "N/A"}
+                  {request.scheduledFor ? format(new Date(request.scheduledFor), "MMM d, yyyy") : "N/A"}
                 </TableCell>
                 <TableCell>
+                  {/* Actions for each request are within a dropdown menu */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button aria-haspopup="true" size="icon" variant="ghost">
@@ -140,6 +166,13 @@ export default function RecyclingPage() {
                 </TableCell>
               </TableRow>
             ))}
+             {requests.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="h-24 text-center">
+                  No recycling pickups scheduled.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>

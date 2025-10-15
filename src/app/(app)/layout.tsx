@@ -2,6 +2,11 @@ import { Header } from "@/components/layout/header";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
+/**
+ * AppLayout is the main layout for the authenticated part of the application.
+ * It sets up the sidebar navigation and the main content area, including the header.
+ * The SidebarProvider wraps the layout to provide context for the sidebar's state.
+ */
 export default function AppLayout({
   children,
 }: {

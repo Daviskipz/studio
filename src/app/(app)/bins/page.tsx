@@ -55,11 +55,19 @@ import { format } from "date-fns"
 import Image from "next/image"
 import Link from "next/link"
 
+/**
+ * DamagedBinsPage component for displaying and managing damaged bin reports.
+ * It provides a table of reports with status badges and actions.
+ */
 export default function DamagedBinsPage() {
+  // State to hold the list of damaged bin reports.
   const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type === 'damaged-bin'))
 
+  /**
+   * Deletes a report from the list. In a real app, this would be an API call.
+   * @param {string} reportId - The ID of the report to delete.
+   */
   const handleDelete = (reportId: string) => {
-    // In a real app, this would be an API call
     setReports(reports.filter(report => report.id !== reportId));
   }
 
@@ -120,7 +128,7 @@ export default function DamagedBinsPage() {
                 </TableCell>
                 <TableCell className="max-w-sm truncate">{report.description}</TableCell>
                 <TableCell>
-                  {format(report.reportedAt, "MMM d, yyyy")}
+                  {format(new Date(report.reportedAt), "MMM d, yyyy")}
                 </TableCell>
                 <TableCell>
                   <AlertDialog>

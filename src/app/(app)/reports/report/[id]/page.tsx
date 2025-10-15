@@ -39,6 +39,7 @@ import { Upload, X } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
+// Schema for validating the report form data using Zod.
 const reportSchema = z.object({
   type: z.enum(["overflowing-bin", "illegal-dumping", "abandoned-waste", "damaged-bin", "other"]),
   description: z.string().min(10, "Description must be at least 10 characters."),
@@ -50,12 +51,18 @@ const reportSchema = z.object({
 
 type ReportFormValues = z.infer<typeof reportSchema>;
 
+/**
+ * ReportFormPage component for creating, viewing, and updating incident reports.
+ * It handles different modes (new, edit, view) based on URL parameters.
+ */
 export default function ReportFormPage() {
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const reportId = params.id as string;
+  
+  // Determine form mode: new, edit, or view.
   const isNew = reportId === "new";
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
@@ -71,13 +78,16 @@ export default function ReportFormPage() {
         address: mockUser.address,
         landmark: "",
     },
+    // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
 
   const { reset } = form;
 
+  // Effect to fetch and populate form with existing report data when editing or viewing.
+  // This runs only when the reportId or isNew status changes.
   useEffect(() => {
-    if (!isNew) {
+    if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       if (existingReport) {
         setReport(existingReport);
@@ -92,9 +102,16 @@ export default function ReportFormPage() {
         }
       }
     }
-  }, [isNew, reportId, reset]);
+  // `reset` is intentionally omitted from the dependency array to prevent an infinite re-render loop.
+  // The form should only reset when the `reportId` changes.
+  }, [isNew, reportId]);
 
 
+  /**
+   * Handles form submission.
+   * Logs form values and shows a success toast.
+   * @param {ReportFormValues} values - The validated form data.
+   */
   function onSubmit(values: ReportFormValues) {
     console.log(values);
     toast({
@@ -104,6 +121,10 @@ export default function ReportFormPage() {
     router.push(values.type === 'damaged-bin' ? "/bins" : "/reports");
   }
 
+  /**
+   * Handles image file selection and creates a preview.
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The file input change event.
+   */
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -116,11 +137,15 @@ export default function ReportFormPage() {
     }
   };
 
+  /**
+   * Removes the currently selected image preview and clears the form value.
+   */
   const removeImage = () => {
     setPreviewImage(null);
     form.setValue("photo", null);
   }
 
+  // Dynamically generate page titles and descriptions based on the current mode.
   const pageTitle = isViewMode 
     ? `View Report: #${report?.id?.substring(0, 7)}` 
     : isNew 
@@ -187,7 +212,7 @@ export default function ReportFormPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a severity level" />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="low">Low</SelectItem>

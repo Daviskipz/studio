@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -24,14 +25,23 @@ import { Download, Printer, Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useState, useMemo } from "react"
 
+/**
+ * HistoryPage component for displaying a searchable log of past collections.
+ */
 export default function HistoryPage() {
+    // State to hold the current search term.
     const [searchTerm, setSearchTerm] = useState('');
 
+    // Memoized filtering of the collection history based on the search term.
+    // This avoids re-calculating on every render unless the searchTerm changes.
     const filteredHistory = useMemo(() => {
+        if (!searchTerm) {
+            return mockCollectionHistory;
+        }
         return mockCollectionHistory.filter(item => 
             item.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
             item.status.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            format(item.date, "MMMM d, yyyy").toLowerCase().includes(searchTerm.toLowerCase())
+            format(new Date(item.date), "MMMM d, yyyy").toLowerCase().includes(searchTerm.toLowerCase())
         );
     }, [searchTerm]);
 
@@ -46,6 +56,7 @@ export default function HistoryPage() {
             </CardDescription>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
+            {/* Search input for filtering history */}
             <div className="relative flex-1 sm:flex-initial">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
@@ -56,6 +67,7 @@ export default function HistoryPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+            {/* Action buttons for printing and exporting data */}
             <Button variant="outline" size="icon">
               <Printer className="h-4 w-4" />
               <span className="sr-only">Print</span>
@@ -78,21 +90,23 @@ export default function HistoryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredHistory.map((item: CollectionHistory) => (
-              <TableRow key={item.id}>
-                <TableCell className="font-medium">
-                  {format(item.date, "MMMM d, yyyy")}
-                </TableCell>
-                <TableCell className="capitalize">{item.type}</TableCell>
-                <TableCell>
-                  <Badge variant={item.status === 'completed' ? 'default' : 'destructive'} className="capitalize">
-                    {item.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{item.notes || "-"}</TableCell>
-              </TableRow>
-            ))}
-             {filteredHistory.length === 0 && (
+            {/* Render filtered history or a 'no results' message */}
+            {filteredHistory.length > 0 ? (
+                filteredHistory.map((item: CollectionHistory) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">
+                      {format(new Date(item.date), "MMMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="capitalize">{item.type}</TableCell>
+                    <TableCell>
+                      <Badge variant={item.status === 'completed' ? 'default' : 'destructive'} className="capitalize">
+                        {item.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{item.notes || "-"}</TableCell>
+                  </TableRow>
+                ))
+            ) : (
               <TableRow>
                 <TableCell colSpan={4} className="h-24 text-center">
                   No results found.

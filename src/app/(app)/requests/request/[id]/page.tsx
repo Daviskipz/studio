@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -46,8 +46,11 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
+// List of available recycling materials.
 const materials = ["plastic", "paper", "glass", "metal", "other"] as const;
 
+// Defines the validation schema for the form using Zod.
+// It includes conditional validation based on the `type` of request.
 const requestSchema = z.object({
     type: z.enum(["waste", "recycling"]),
     urgency: z.enum(["standard", "overflowing", "bulk"]).optional(),
@@ -62,12 +65,14 @@ const requestSchema = z.object({
     specialInstructions: z.string().optional(),
   })
   .refine((data) => {
+      // 'urgency' is required only for 'waste' pickups.
       if (data.type === "waste") {
         return !!data.urgency;
       }
       return true;
     }, { message: "Urgency is required for waste pickup", path: ["urgency"] })
   .refine((data) => {
+    // At least one material must be selected for 'recycling' pickups.
     if (data.type === "recycling") {
       return data.materials && data.materials.length > 0;
     }
@@ -76,6 +81,10 @@ const requestSchema = z.object({
 
 type RequestFormValues = z.infer<typeof requestSchema>;
 
+/**
+ * A dynamic form for scheduling waste and recycling service requests.
+ * It adapts its fields based on the selected service type.
+ */
 export default function ServiceRequestFormPage() {
   const { toast } = useToast();
   const router = useRouter();
@@ -83,6 +92,7 @@ export default function ServiceRequestFormPage() {
   const searchParams = useSearchParams();
 
   const requestId = params.id as string;
+  // Determine form mode based on URL parameters.
   const isNew = requestId === "new";
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
@@ -96,21 +106,24 @@ export default function ServiceRequestFormPage() {
       address: mockUser.address,
       timeSlot: "morning",
       urgency: "standard",
-      binLocation: "curbside",
       materials: [],
       quantity: "small",
     },
+    // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
 
-  const { watch, reset, setValue } = form;
+  const { watch, reset } = form;
+  // Watch for changes in the 'type' field to conditionally render other fields.
   const watchType = watch("type");
 
+  // Effect to fetch and populate form data if editing an existing request.
   useEffect(() => {
-    if (!isNew) {
+    if (!isNew && requestId) {
       const existingRequest = mockCollectionRequests.find((r) => r.id === requestId);
       if (existingRequest) {
         setRequest(existingRequest);
+        // Reset the form with data from the existing request.
         reset({
           type: existingRequest.type,
           urgency: existingRequest.urgency,
@@ -120,12 +133,17 @@ export default function ServiceRequestFormPage() {
           timeSlot: "morning", // Mock data
           address: mockUser.address, // Mock data
           specialInstructions: "", // Mock data
-          binLocation: "curbside" // Mock data
         });
       }
     }
-  }, [isNew, requestId, reset]);
+  // `reset` is intentionally omitted from the dependency array to prevent an infinite re-render loop.
+  // The form should only reset when the `requestId` changes.
+  }, [isNew, requestId]);
 
+  /**
+   * Handles form submission, logs the data, and navigates back to the requests list.
+   * @param {RequestFormValues} values - The validated data from the form.
+   */
   function onSubmit(values: RequestFormValues) {
     console.log(values);
     toast({
@@ -137,6 +155,7 @@ export default function ServiceRequestFormPage() {
     router.push("/requests");
   }
 
+  // Dynamically set page title and description based on the mode.
   const pageTitle = isViewMode
     ? `View Request: #${request?.id.substring(0, 7)}`
     : isNew
@@ -188,6 +207,7 @@ export default function ServiceRequestFormPage() {
                 )}
               />
 
+              {/* Conditional fields for 'waste' pickup */}
               {watchType === 'waste' && (
                 <div className="grid md:grid-cols-2 gap-4">
                   <FormField
@@ -200,7 +220,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a reason" />
-                            </SelectTrigger>
+                            </Trigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="standard">Standard Full</SelectItem>
@@ -222,7 +242,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select bin location" />
-                            </SelectTrigger>
+                            </Trigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="curbside">Standard Curb Position</SelectItem>
@@ -236,6 +256,7 @@ export default function ServiceRequestFormPage() {
                 </div>
               )}
               
+              {/* Conditional fields for 'recycling' pickup */}
               {watchType === 'recycling' && (
                 <>
                   <FormField
@@ -311,7 +332,7 @@ export default function ServiceRequestFormPage() {
 
             </fieldset>
 
-            {/* Date, Time, and Location Section */}
+            {/* Scheduling and Location Section */}
             <fieldset className="space-y-4">
               <legend className="text-lg font-medium">Scheduling & Location</legend>
               <div className="grid md:grid-cols-2 gap-4">
@@ -429,5 +450,3 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
-
-    

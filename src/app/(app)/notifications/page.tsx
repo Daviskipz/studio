@@ -1,3 +1,4 @@
+
 "use client"
 import { useState } from 'react';
 import { Button } from "@/components/ui/button"
@@ -14,13 +15,24 @@ import { Bell, CheckCheck, X } from "lucide-react"
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 
+/**
+ * NotificationsPage component for displaying user alerts.
+ * Allows users to mark all as read or clear all notifications.
+ */
 export default function NotificationsPage() {
+    // State to manage the list of notifications.
     const [notifications, setNotifications] = useState<Notification[]>(mockNotifications);
 
+    /**
+     * Marks all notifications as read.
+     */
     const markAllAsRead = () => {
         setNotifications(notifications.map(n => ({ ...n, read: true })));
     }
 
+    /**
+     * Clears all notifications from the list.
+     */
     const clearAll = () => {
         setNotifications([]);
     }
@@ -56,7 +68,7 @@ export default function NotificationsPage() {
                         <div className="flex-1">
                             <p className="font-medium">{notification.message}</p>
                             <p className="text-sm text-muted-foreground">
-                                {formatDistanceToNow(notification.createdAt, { addSuffix: true })}
+                                {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                             </p>
                         </div>
                          {!notification.read && <div className="h-2 w-2 rounded-full bg-primary mt-2"></div>}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import Link from 'next/link';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
 
+// Mock data for the activity chart.
 const chartData = [
   { month: "January", requests: 186 },
   { month: "February", requests: 305 },
@@ -18,6 +20,7 @@ const chartData = [
   { month: "June", requests: 214 },
 ];
 
+// Configuration for the chart's visual elements.
 const chartConfig = {
   requests: {
     label: "Requests",
@@ -26,6 +29,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function DashboardPage() {
+    // Calculate summary statistics from mock data.
     const pendingRequests = mockCollectionRequests.filter(r => r.status === 'pending' || r.status === 'in-progress').length;
     const lastCollection = mockCollectionRequests.find(r => r.status === 'completed');
     const unresolvedIncidents = mockIncidentReports.filter(r => r.status === 'unresolved').length;
@@ -34,6 +38,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Header section with welcome message and primary action buttons */}
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Welcome back, {mockUser.name.split(' ')[0]}!</h1>
@@ -52,6 +57,7 @@ export default function DashboardPage() {
           </Button>
         </div>
       </div>
+      {/* Grid of summary cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -95,6 +101,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+        {/* Recent activity chart */}
        <Card>
         <CardHeader>
           <CardTitle>Recent Activity</CardTitle>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -23,7 +24,6 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from "@/components/ui/sidebar"
-import { cn } from "@/lib/utils"
 import {
   LayoutGrid,
   Truck,
@@ -33,15 +33,13 @@ import {
   MessageSquare,
   History,
   Map,
-  User,
   LogOut,
-  Bell,
-  Settings,
 } from "lucide-react"
 import { Logo } from "../icons/logo"
 import { mockUser } from "@/lib/data"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 
+// Defines the navigation items for the sidebar.
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Dashboard" },
   { href: "/requests", icon: Truck, label: "Bin Emptying" },
@@ -53,6 +51,10 @@ const navItems = [
   { href: "/tracking", icon: Map, label: "Live Tracking" },
 ]
 
+/**
+ * SidebarNav component builds the main navigation menu for the application.
+ * It uses the current pathname to highlight the active navigation item.
+ */
 export function SidebarNav() {
   const pathname = usePathname()
 
@@ -65,6 +67,7 @@ export function SidebarNav() {
                     <Logo className="h-6 w-6 text-primary" />
                 </Link>
             </Button>
+            {/* The app title is hidden when the sidebar is collapsed */}
             <div className="group-data-[collapsible=icon]:hidden">
                 <h2 className="text-lg font-semibold tracking-tight">EcoTrack</h2>
             </div>
@@ -77,6 +80,7 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
+                // The button is active if the current path starts with the item's href.
                 isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
               >
@@ -91,6 +95,7 @@ export function SidebarNav() {
       </SidebarContent>
 
       <SidebarFooter className="p-4">
+        {/* Logout button with confirmation dialog */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" className="w-full justify-start gap-2">
@@ -112,6 +117,7 @@ export function SidebarNav() {
           </AlertDialogContent>
         </AlertDialog>
         <div className="border-t -mx-4 pt-4 mt-2">
+            {/* Link to user profile with avatar and user details */}
              <Link href="/profile" className="flex items-center gap-3 px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
                 <Avatar className="h-9 w-9">
                     <AvatarImage src={mockUser.avatarUrl} alt={mockUser.name} />

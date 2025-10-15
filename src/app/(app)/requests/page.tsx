@@ -53,16 +53,22 @@ import { CollectionRequest } from "@/lib/types"
 import { format } from "date-fns"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
 
+/**
+ * RequestsPage component for displaying and managing bin emptying requests.
+ * It provides a table of requests with status badges and context-sensitive actions.
+ */
 export default function RequestsPage() {
+  // State to manage the list of collection requests.
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests)
-  const [isClient, setIsClient] = React.useState(false)
   const { toast } = useToast()
+  const router = useRouter()
 
-  React.useEffect(() => {
-    setIsClient(true)
-  }, [])
-
+  /**
+   * Deletes a request from the list and shows a confirmation toast.
+   * @param {string} id - The ID of the request to delete.
+   */
   const deleteRequest = (id: string) => {
     setRequests(prev => prev.filter(req => req.id !== id))
     toast({
@@ -71,16 +77,24 @@ export default function RequestsPage() {
     })
   }
 
+  /**
+   * Navigates to the new request form with pre-filled data from an existing request.
+   * @param {CollectionRequest} request - The request to replicate.
+   */
   const replicateRequest = (request: CollectionRequest) => {
-    // In a real app, this would likely navigate to the form with query params
-    console.log("Replicating request:", request)
     toast({
       title: "Request Replicated",
       description: `Scheduling a new pickup based on request #${request.id.substring(0, 7)}. Please set a new date.`,
     })
-    // Ideally, you'd use: router.push(`/requests/request/new?template=${request.id}`);
+    // This navigates to the form with query params to pre-fill it.
+    router.push(`/requests/request/new?type=${request.type}`);
   }
 
+  /**
+   * Determines the badge style based on the request status.
+   * @param {CollectionRequest["status"]} status - The status of the request.
+   * @returns {string} The variant for the Badge component.
+   */
   const getStatusVariant = (status: CollectionRequest["status"]) => {
     switch (status) {
       case "completed":
@@ -96,12 +110,19 @@ export default function RequestsPage() {
     }
   }
 
+  /**
+   * Formats the list of materials for display in the table.
+   * Truncates the list if there are more than two materials.
+   * @param {string[] | undefined} materials - The list of materials.
+   * @returns {string} The formatted string of materials.
+   */
   const formatMaterials = (materials?: string[]) => {
     if (!materials || materials.length === 0) return ""
-    if (materials.length > 2) {
-      return `${materials.slice(0, 2).join(", ")}...`
+    const formatted = materials.map(m => m.charAt(0).toUpperCase() + m.slice(1));
+    if (formatted.length > 2) {
+      return `${formatted.slice(0, 2).join(", ")}...`
     }
-    return materials.join(", ")
+    return formatted.join(", ")
   }
 
   return (
@@ -114,16 +135,14 @@ export default function RequestsPage() {
               Manage your general waste and recycling pickup requests.
             </CardDescription>
           </div>
-          {isClient && (
-             <Button size="sm" className="gap-1" asChild>
-                <Link href="/requests/request/new">
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    New Request
-                    </span>
-                </Link>
-            </Button>
-          )}
+          <Button size="sm" className="gap-1" asChild>
+            <Link href="/requests/request/new">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                New Request
+                </span>
+            </Link>
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -155,10 +174,10 @@ export default function RequestsPage() {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {format(request.requestedAt, "MMM d, yyyy")}
+                  {format(new Date(request.requestedAt), "MMM d, yyyy")}
                 </TableCell>
                 <TableCell>
-                  {request.scheduledFor ? format(request.scheduledFor, "MMM d, yyyy") : "N/A"}
+                  {request.scheduledFor ? format(new Date(request.scheduledFor), "MMM d, yyyy") : "N/A"}
                 </TableCell>
                 <TableCell>
                     <AlertDialog>
@@ -173,6 +192,7 @@ export default function RequestsPage() {
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
 
+                            {/* Actions menu changes based on request status */}
                             {request.status === 'completed' ? (
                                 <>
                                     <DropdownMenuItem asChild>
@@ -203,6 +223,7 @@ export default function RequestsPage() {
                             )}
                             </DropdownMenuContent>
                         </DropdownMenu>
+                         {/* Confirmation dialog for cancelling a request */}
                          <AlertDialogContent>
                             <AlertDialogHeader>
                                 <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -224,6 +245,13 @@ export default function RequestsPage() {
                 </TableCell>
               </TableRow>
             ))}
+             {requests.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                    No requests found.
+                    </TableCell>
+                </TableRow>
+             )}
           </TableBody>
         </Table>
       </CardContent>
