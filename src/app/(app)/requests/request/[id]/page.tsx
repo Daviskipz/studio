@@ -116,7 +116,7 @@ export default function ServiceRequestFormPage() {
           urgency: existingRequest.urgency,
           materials: existingRequest.materials,
           quantity: existingRequest.quantity,
-          date: existingRequest.scheduledFor,
+          date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : undefined,
           timeSlot: "morning", // Mock data
           address: mockUser.address, // Mock data
           specialInstructions: "", // Mock data
@@ -124,7 +124,7 @@ export default function ServiceRequestFormPage() {
         });
       }
     }
-  }, [isNew, requestId, reset]);
+  }, [isNew, requestId]);
 
   function onSubmit(values: RequestFormValues) {
     console.log(values);
