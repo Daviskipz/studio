@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -32,7 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { mockCollectionRequests, mockUser } from "@/lib/data"
+import { mockCollectionRequests } from "@/lib/data"
 import { CollectionRequest } from "@/lib/types"
 import { format } from "date-fns"
 import Link from "next/link"
@@ -58,6 +59,11 @@ export default function RecyclingPage() {
   const handleDelete = (id: string) => {
     setRequests(requests.filter(r => r.id !== id));
   }
+  
+  const formatMaterials = (materials?: string[]) => {
+    if (!materials || materials.length === 0) return "N/A"
+    return materials.map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(', ');
+  }
 
   return (
     <Card>
@@ -70,7 +76,7 @@ export default function RecyclingPage() {
             </CardDescription>
           </div>
           <Button size="sm" className="gap-1" asChild>
-            <Link href="/recycling/request/new">
+            <Link href="/requests/request/new?type=recycling">
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 New Pickup
@@ -83,7 +89,7 @@ export default function RecyclingPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Material</TableHead>
+              <TableHead>Materials</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Requested On</TableHead>
               <TableHead>Scheduled For</TableHead>
@@ -96,7 +102,7 @@ export default function RecyclingPage() {
             {requests.map(request => (
               <TableRow key={request.id}>
                 <TableCell className="font-medium capitalize">
-                  {request.material}
+                  {formatMaterials(request.materials)}
                 </TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(request.status)} className="capitalize">
@@ -120,7 +126,7 @@ export default function RecyclingPage() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem asChild>
-                        <Link href={`/recycling/request/${request.id}`}>
+                        <Link href={`/requests/request/${request.id}`}>
                             <Pencil className="mr-2 h-4 w-4" />
                             <span>Change Schedule</span>
                         </Link>

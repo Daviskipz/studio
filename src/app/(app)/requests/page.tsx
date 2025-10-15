@@ -7,6 +7,9 @@ import {
   PlusCircle,
   Trash,
   Pencil,
+  Eye,
+  MessageSquare,
+  Copy,
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -23,6 +26,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -33,36 +37,48 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { mockCollectionRequests, mockUser } from "@/lib/data"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
+import { mockCollectionRequests } from "@/lib/data"
 import { CollectionRequest } from "@/lib/types"
 import { format } from "date-fns"
+import Link from "next/link"
+import { useToast } from "@/hooks/use-toast"
 
 export default function RequestsPage() {
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests)
-  const [isClient, setIsClient] = React.useState(false);
+  const [isClient, setIsClient] = React.useState(false)
+  const { toast } = useToast()
 
   React.useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-
-  // In a real app, these would be API calls.
-  const addRequest = () => {
-    const now = new Date();
-    const newRequest: CollectionRequest = {
-      id: `req-${now.getTime()}`,
-      userId: mockUser.id,
-      type: "waste",
-      location: { lat: 34.0522, lng: -118.2437 },
-      status: "pending",
-      requestedAt: now,
-      scheduledFor: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
-    }
-    setRequests(prev => [newRequest, ...prev])
-  }
+    setIsClient(true)
+  }, [])
 
   const deleteRequest = (id: string) => {
     setRequests(prev => prev.filter(req => req.id !== id))
+    toast({
+      title: "Request Cancelled",
+      description: "Your service request has been successfully cancelled.",
+    })
+  }
+
+  const replicateRequest = (request: CollectionRequest) => {
+    // In a real app, this would likely navigate to the form with query params
+    console.log("Replicating request:", request)
+    toast({
+      title: "Request Replicated",
+      description: `Scheduling a new pickup based on request #${request.id.substring(0, 7)}. Please set a new date.`,
+    })
+    // Ideally, you'd use: router.push(`/requests/request/new?template=${request.id}`);
   }
 
   const getStatusVariant = (status: CollectionRequest["status"]) => {
@@ -80,6 +96,14 @@ export default function RequestsPage() {
     }
   }
 
+  const formatMaterials = (materials?: string[]) => {
+    if (!materials || materials.length === 0) return ""
+    if (materials.length > 2) {
+      return `${materials.slice(0, 2).join(", ")}...`
+    }
+    return materials.join(", ")
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -87,15 +111,19 @@ export default function RequestsPage() {
           <div>
             <CardTitle>Bin Emptying Requests</CardTitle>
             <CardDescription>
-              Manage your bin emptying and recycling pickup requests.
+              Manage your general waste and recycling pickup requests.
             </CardDescription>
           </div>
-          <Button size="sm" className="gap-1" onClick={addRequest} disabled={!isClient}>
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              New Request
-            </span>
-          </Button>
+          {isClient && (
+             <Button size="sm" className="gap-1" asChild>
+                <Link href="/requests/request/new">
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    New Request
+                    </span>
+                </Link>
+            </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent>
@@ -103,6 +131,7 @@ export default function RequestsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Type</TableHead>
+              <TableHead className="hidden md:table-cell">Details</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Requested On</TableHead>
               <TableHead>Scheduled For</TableHead>
@@ -115,8 +144,10 @@ export default function RequestsPage() {
             {requests.map(request => (
               <TableRow key={request.id}>
                 <TableCell className="font-medium capitalize">
-                  {request.type}
-                  {request.material && ` (${request.material})`}
+                  {request.type.replace('-', ' ')}
+                </TableCell>
+                <TableCell className="hidden md:table-cell capitalize text-sm text-muted-foreground">
+                  {request.type === 'recycling' ? formatMaterials(request.materials) : request.urgency}
                 </TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(request.status)} className="capitalize">
@@ -130,25 +161,66 @@ export default function RequestsPage() {
                   {request.scheduledFor ? format(request.scheduledFor, "MMM d, yyyy") : "N/A"}
                 </TableCell>
                 <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        <span>Edit</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => deleteRequest(request.id)}>
-                        <Trash className="mr-2 h-4 w-4" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    <AlertDialog>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+
+                            {request.status === 'completed' ? (
+                                <>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/requests/request/${request.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/feedback?requestId=${request.id}`}><MessageSquare className="mr-2 h-4 w-4" /> Report Issue</Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => replicateRequest(request)}>
+                                        <Copy className="mr-2 h-4 w-4" /> Schedule Again
+                                    </DropdownMenuItem>
+                                </>
+                            ) : (
+                                <>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/requests/request/${request.id}?view=true`}><Eye className="mr-2 h-4 w-4" /> View Details</Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/requests/request/${request.id}`}><Pencil className="mr-2 h-4 w-4" /> Change Schedule</Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem className="text-destructive">
+                                            <Trash className="mr-2 h-4 w-4" /> Cancel Request
+                                        </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                </>
+                            )}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                This will permanently cancel your service request. This action cannot be undone.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Back</AlertDialogCancel>
+                                <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={() => deleteRequest(request.id)}
+                                >
+                                Confirm Cancellation
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </TableCell>
               </TableRow>
             ))}

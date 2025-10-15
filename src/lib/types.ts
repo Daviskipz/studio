@@ -11,7 +11,9 @@ export type CollectionRequest = {
   id: string;
   userId: string;
   type: 'waste' | 'recycling';
-  material?: 'plastic' | 'paper' | 'glass' | 'metal' | 'other';
+  materials?: ('plastic' | 'paper' | 'glass' | 'metal' | 'other')[];
+  urgency?: 'standard' | 'overflowing' | 'bulk';
+  quantity?: 'small' | 'medium' | 'large';
   location: { lat: number; lng: number };
   status: 'pending' | 'in-progress' | 'completed' | 'cancelled';
   requestedAt: Date;
