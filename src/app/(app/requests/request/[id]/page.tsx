@@ -100,7 +100,7 @@ export default function ServiceRequestFormPage() {
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  const defaultValues = isNew 
+  const defaultValues: Partial<RequestFormValues> = isNew
     ? {
         type: defaultType || "waste",
         address: mockUser.address,
@@ -108,8 +108,11 @@ export default function ServiceRequestFormPage() {
         urgency: "standard",
         materials: [],
         quantity: "small",
+        date: new Date(),
+        specialInstructions: "",
       }
-    : request ? {
+    : request
+    ? {
         type: request.type,
         urgency: request.urgency,
         materials: request.materials,
@@ -440,3 +443,5 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+
+    

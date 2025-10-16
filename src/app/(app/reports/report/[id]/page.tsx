@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { mockIncidentReports, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Upload, X } from "lucide-react";
@@ -64,17 +65,26 @@ export default function ReportFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
 
-  const report = isNew ? undefined : {id: '1', description: 'desc', type: 'damaged-bin' as const, severity: 'low' as const, landmark: 'landmark'};
+  const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
   
   const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
-  
-  const defaultValues = {
-    type: defaultType,
-    description: report?.description || "",
-    address: '123 Main St',
-    landmark: report?.landmark || "",
-    severity: report?.severity
-  };
+
+  const defaultValues: Partial<ReportFormValues> = isNew
+    ? {
+        type: defaultType,
+        description: "",
+        address: mockUser.address,
+        landmark: "",
+      }
+    : report
+    ? {
+        type: report.type,
+        description: report.description || "",
+        address: mockUser.address, 
+        landmark: report.landmark || "",
+        severity: report.severity,
+      }
+    : {};
 
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -280,3 +290,5 @@ export default function ReportFormPage() {
     </Card>
   );
 }
+
+    
