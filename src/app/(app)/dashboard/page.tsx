@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
 
-// Mock data for the activity chart.
+// Mock data for the activity chart. In a real application, this would be fetched from an API.
 const chartData = [
   { month: "January", requests: 186 },
   { month: "February", requests: 305 },
@@ -28,8 +28,12 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+/**
+ * DashboardPage component provides an overview of the user's waste management activities.
+ * It displays summary cards, quick action buttons, and a chart of recent activity.
+ */
 export default function DashboardPage() {
-    // Calculate summary statistics from mock data.
+    // Calculate summary statistics from mock data. In a real app, this would come from a state management solution or API calls.
     const pendingRequests = mockCollectionRequests.filter(r => r.status === 'pending' || r.status === 'in-progress').length;
     const lastCollection = mockCollectionRequests.find(r => r.status === 'completed');
     const unresolvedIncidents = mockIncidentReports.filter(r => r.status === 'unresolved').length;
@@ -59,16 +63,18 @@ export default function DashboardPage() {
       </div>
       {/* Grid of summary cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
-            <Truck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{pendingRequests}</div>
-            <p className="text-xs text-muted-foreground">+2 since last week</p>
-          </CardContent>
-        </Card>
+        <Link href="/requests">
+          <Card className="hover:bg-card/95 hover:shadow-md transition-all">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
+              <Truck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{pendingRequests}</div>
+              <p className="text-xs text-muted-foreground">+2 since last week</p>
+            </CardContent>
+          </Card>
+        </Link>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Last Collection</CardTitle>
