@@ -64,28 +64,27 @@ export default function ReportFormPage() {
   const isNew = reportId === "new";
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
-  
-  // Find the existing report if we are in edit/view mode.
-  const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
 
-  const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
+  const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
   
-  const defaultValues = isNew 
-  ? {
-      type: defaultType,
-      description: "",
-      address: mockUser.address,
-      landmark: "",
-    }
-  : report
-  ? {
-      description: report.description || "",
-      type: report.type,
-      address: mockUser.address, 
-      landmark: report.landmark || "",
-      severity: report.severity
-    }
-  : {};
+  const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
+
+  const defaultValues: Partial<ReportFormValues> = isNew
+    ? {
+        type: defaultType,
+        description: "",
+        address: mockUser.address,
+        landmark: "",
+      }
+    : report
+    ? {
+        description: report.description || "",
+        type: report.type,
+        address: mockUser.address, 
+        landmark: report.landmark || "",
+        severity: report.severity,
+      }
+    : {};
 
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -95,11 +94,6 @@ export default function ReportFormPage() {
 
   const { setValue } = form;
 
-  /**
-   * Handles form submission.
-   * Logs form values and shows a success toast.
-   * @param {ReportFormValues} values - The validated form data.
-   */
   function onSubmit(values: ReportFormValues) {
     console.log(values);
     toast({
@@ -109,10 +103,6 @@ export default function ReportFormPage() {
     router.push(values.type === 'damaged-bin' ? "/bins" : "/reports");
   }
 
-  /**
-   * Handles image file selection and creates a preview.
-   * @param {React.ChangeEvent<HTMLInputElement>} e - The file input change event.
-   */
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -125,9 +115,6 @@ export default function ReportFormPage() {
     }
   };
 
-  /**
-   * Removes the currently selected image preview and clears the form value.
-   */
   const removeImage = () => {
     setPreviewImage(null);
     setValue("photo", null);
@@ -303,5 +290,3 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-
-    

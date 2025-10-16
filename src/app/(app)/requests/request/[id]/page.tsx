@@ -98,13 +98,9 @@ export default function ServiceRequestFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
-  // Find the existing request if we are in edit/view mode.
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  const form = useForm<RequestFormValues>({
-    resolver: zodResolver(requestSchema),
-    // Set default values based on whether it's a new request or an existing one.
-    defaultValues: isNew 
+  const defaultValues = isNew
     ? {
         type: defaultType || "waste",
         address: mockUser.address,
@@ -112,18 +108,24 @@ export default function ServiceRequestFormPage() {
         urgency: "standard",
         materials: [],
         quantity: "small",
+        date: new Date(),
       }
-    : request ? {
+    : request
+    ? {
         type: request.type,
         urgency: request.urgency,
         materials: request.materials,
         quantity: request.quantity,
         date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-        timeSlot: "morning", // This would come from the existing request in a real app
-        address: mockUser.address, // This would come from the existing request
+        timeSlot: "morning", 
+        address: mockUser.address, 
         specialInstructions: request.specialInstructions || "",
-    } : undefined,
-    // The entire form is disabled if in view mode.
+      }
+    : {};
+  
+  const form = useForm<RequestFormValues>({
+    resolver: zodResolver(requestSchema),
+    defaultValues,
     disabled: isViewMode,
   });
 
