@@ -73,46 +73,40 @@ export default function ProfilePage() {
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-        <Card className="md:col-span-1">
-            <CardHeader className="items-center">
-                 <Avatar className="h-24 w-24 mb-4">
-                    <AvatarImage src={previewImage || undefined} alt={mockUser.name} />
-                    <AvatarFallback>{mockUser.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <CardTitle className="text-center">{mockUser.name}</CardTitle>
-                <CardDescription className="text-center">{mockUser.email}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <FormField
-                    control={form.control}
-                    name="photo"
-                    render={() => (
-                    <FormItem>
-                        <FormLabel htmlFor="photo-upload" className="w-full">
-                            <Button className="w-full" asChild>
-                                <span>Change Picture</span>
-                            </Button>
-                        </FormLabel>
-                        <FormControl>
-                            <Input id="photo-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*"/>
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-            </CardContent>
-             <CardFooter className="flex-col gap-2">
-                 <Button variant="destructive" className="w-full">Delete Account</Button>
-                 <p className="text-xs text-muted-foreground text-center">This action is permanent and cannot be undone.</p>
-             </CardFooter>
-        </Card>
       <Card className="md:col-span-2">
-        <CardHeader>
-          <CardTitle>Profile Details</CardTitle>
-          <CardDescription>Update your personal information.</CardDescription>
-        </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <div className="flex items-center gap-6">
+                <div className="relative">
+                   <Avatar className="h-24 w-24">
+                      <AvatarImage src={previewImage || undefined} alt={mockUser.name} />
+                      <AvatarFallback>{mockUser.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </div>
+                <div className="flex-1">
+                    <CardTitle>Profile Details</CardTitle>
+                    <CardDescription>Update your personal information and profile picture.</CardDescription>
+                     <FormField
+                        control={form.control}
+                        name="photo"
+                        render={() => (
+                        <FormItem className="mt-4">
+                            <FormLabel htmlFor="photo-upload">
+                                <Button variant="outline" asChild>
+                                    <span>Change Picture</span>
+                                </Button>
+                            </FormLabel>
+                            <FormControl>
+                                <Input id="photo-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*"/>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </div>
+              </div>
+            </CardHeader>
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
@@ -173,6 +167,16 @@ export default function ProfilePage() {
           </form>
         </Form>
       </Card>
+       <Card className="md:col-span-1 self-start">
+            <CardHeader>
+                <CardTitle>Account Actions</CardTitle>
+                <CardDescription>Manage your account settings and data.</CardDescription>
+            </CardHeader>
+             <CardContent className="flex-col gap-2">
+                 <Button variant="destructive" className="w-full">Delete Account</Button>
+                 <p className="text-xs text-muted-foreground text-center mt-2">This action is permanent and cannot be undone.</p>
+             </CardContent>
+        </Card>
     </div>
   );
 }
