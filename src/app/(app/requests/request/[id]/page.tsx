@@ -100,10 +100,10 @@ export default function ServiceRequestFormPage() {
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  let formDefaultValues: Partial<RequestFormValues>;
+  let defaultValues: Partial<RequestFormValues>;
 
   if (isNew) {
-    formDefaultValues = {
+    defaultValues = {
       type: defaultType || "waste",
       address: mockUser.address,
       timeSlot: "morning",
@@ -114,7 +114,7 @@ export default function ServiceRequestFormPage() {
       specialInstructions: "",
     };
   } else if (request) {
-    formDefaultValues = {
+    defaultValues = {
       type: request.type,
       urgency: request.urgency,
       materials: request.materials,
@@ -126,7 +126,7 @@ export default function ServiceRequestFormPage() {
     };
   } else {
       // Fallback for an invalid ID, though a 404 page would be better in a real app
-      formDefaultValues = {
+      defaultValues = {
         type: 'waste',
         address: '',
         timeSlot: 'morning',
@@ -136,7 +136,7 @@ export default function ServiceRequestFormPage() {
   
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
-    defaultValues: formDefaultValues,
+    defaultValues,
     disabled: isViewMode,
   });
 
@@ -454,3 +454,5 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+
+    
