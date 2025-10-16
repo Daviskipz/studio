@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -24,16 +25,20 @@ import {
 import { mockUser } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email("Invalid email address."),
   phone: z.string().min(10, "Phone number seems too short."),
   address: z.string().min(5, "Address seems too short."),
+  photo: z.any().optional(),
 });
 
 export default function ProfilePage() {
   const { toast } = useToast();
+  const [previewImage, setPreviewImage] = useState<string | null>(mockUser.avatarUrl || null);
+
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -44,6 +49,8 @@ export default function ProfilePage() {
     },
   });
 
+  const { setValue } = form;
+
   function onSubmit(values: z.infer<typeof profileSchema>) {
     console.log(values);
     toast({
@@ -52,19 +59,47 @@ export default function ProfilePage() {
     });
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewImage(reader.result as string);
+        setValue("photo", file);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="grid gap-6 md:grid-cols-3">
         <Card className="md:col-span-1">
             <CardHeader className="items-center">
                  <Avatar className="h-24 w-24 mb-4">
-                    <AvatarImage src={mockUser.avatarUrl} alt={mockUser.name} />
+                    <AvatarImage src={previewImage || undefined} alt={mockUser.name} />
                     <AvatarFallback>{mockUser.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <CardTitle className="text-center">{mockUser.name}</CardTitle>
                 <CardDescription className="text-center">{mockUser.email}</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button className="w-full">Change Picture</Button>
+                <FormField
+                    control={form.control}
+                    name="photo"
+                    render={() => (
+                    <FormItem>
+                        <FormLabel htmlFor="photo-upload" className="w-full">
+                            <Button className="w-full" asChild>
+                                <span>Change Picture</span>
+                            </Button>
+                        </FormLabel>
+                        <FormControl>
+                            <Input id="photo-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*"/>
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
             </CardContent>
              <CardFooter className="flex-col gap-2">
                  <Button variant="destructive" className="w-full">Delete Account</Button>
