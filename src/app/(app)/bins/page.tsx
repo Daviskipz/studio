@@ -60,11 +60,13 @@ import Link from "next/link"
  * It provides a table of reports with status badges and actions.
  */
 export default function DamagedBinsPage() {
-  // State to hold the list of damaged bin reports.
-  const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type === 'damaged-bin'))
+  // The component's state is managed by filtering the static mock data.
+  // For a real application, this would likely come from a data fetching hook (e.g., useSWR, React Query).
+  const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type === 'damaged-bin'));
 
   /**
-   * Deletes a report from the list. In a real app, this would be an API call.
+   * Deletes a report from the list. 
+   * In a real app, this would be an API call.
    * @param {string} reportId - The ID of the report to delete.
    */
   const handleDelete = (reportId: string) => {

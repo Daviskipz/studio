@@ -1,7 +1,7 @@
 
 import type { User, CollectionRequest, IncidentReport, Feedback, CollectionHistory, Notification, Truck } from './types';
 
-// Mock data for a single user.
+// Mock data for a single user. In a real app, this would be fetched from an authentication service.
 export const mockUser: User = {
   id: 'user-1',
   name: 'Alex Doe',
@@ -11,7 +11,8 @@ export const mockUser: User = {
   avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026704d',
 };
 
-// Mock data for collection requests. Dates are hardcoded as ISO strings to prevent hydration errors.
+// Mock data for collection requests.
+// Dates are hardcoded as ISO strings to prevent hydration errors between server and client rendering.
 export const mockCollectionRequests: CollectionRequest[] = [
   {
     id: 'req-1',
@@ -106,7 +107,7 @@ export const mockNotifications: Notification[] = [
   { id: 'notif-3', userId: 'user-1', message: 'Your feedback has been received. Thank you!', read: true, createdAt: '2024-07-26T10:00:00Z' },
 ];
 
-// Mock data for a single collection truck.
+// Mock data for a single collection truck, used for the tracking page.
 export const mockTruck: Truck = {
   id: 'truck-1',
   location: { lat: 34.053, lng: -118.244 },

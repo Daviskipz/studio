@@ -49,8 +49,10 @@ import { cn } from "@/lib/utils";
 // List of available recycling materials.
 const materials = ["plastic", "paper", "glass", "metal", "other"] as const;
 
-// Defines the validation schema for the form using Zod.
-// It includes conditional validation based on the `type` of request.
+/**
+ * Defines the validation schema for the form using Zod.
+ * It includes conditional validation based on the `type` of request.
+ */
 const requestSchema = z.object({
     type: z.enum(["waste", "recycling"]),
     urgency: z.enum(["standard", "overflowing", "bulk"]).optional(),
@@ -83,7 +85,8 @@ type RequestFormValues = z.infer<typeof requestSchema>;
 
 /**
  * A dynamic form for scheduling waste and recycling service requests.
- * It adapts its fields based on the selected service type.
+ * It adapts its fields based on the selected service type and can be used for
+ * creating, viewing, or editing requests.
  */
 export default function ServiceRequestFormPage() {
   const { toast } = useToast();
@@ -97,6 +100,7 @@ export default function ServiceRequestFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
+  // State to hold the original request data when editing.
   const [request, setRequest] = useState<CollectionRequest | undefined>(undefined);
 
   const form = useForm<RequestFormValues>({
@@ -117,7 +121,10 @@ export default function ServiceRequestFormPage() {
   // Watch for changes in the 'type' field to conditionally render other fields.
   const watchType = watch("type");
 
-  // Effect to fetch and populate form data if editing an existing request.
+  /**
+   * Effect to fetch and populate form data if editing or viewing an existing request.
+   * It runs when the component mounts or when the `requestId` or `isNew` status changes.
+   */
   useEffect(() => {
     if (!isNew && requestId) {
       const existingRequest = mockCollectionRequests.find((r) => r.id === requestId);
@@ -130,16 +137,16 @@ export default function ServiceRequestFormPage() {
           materials: existingRequest.materials,
           quantity: existingRequest.quantity,
           date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : new Date(),
-          timeSlot: "morning", // Mock data
-          address: mockUser.address, // Mock data
-          specialInstructions: "", // Mock data
+          timeSlot: "morning", // This would come from the existing request in a real app
+          address: mockUser.address, // This would come from the existing request
+          specialInstructions: "", // This would come from the existing request
         });
       }
     }
-  }, [isNew, requestId, reset]);
+  }, [isNew, requestId]);
 
   /**
-   * Handles form submission, logs the data, and navigates back to the requests list.
+   * Handles form submission, logs the data, and navigates back to the appropriate list.
    * @param {RequestFormValues} values - The validated data from the form.
    */
   function onSubmit(values: RequestFormValues) {
@@ -448,3 +455,4 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+    

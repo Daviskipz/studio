@@ -82,16 +82,13 @@ export default function ReportFormPage() {
     disabled: isViewMode,
   });
 
-  const { reset } = form;
-
   // Effect to fetch and populate form with existing report data when editing or viewing.
-  // This runs only when the reportId or isNew status changes.
   useEffect(() => {
     if (!isNew && reportId) {
       const existingReport = mockIncidentReports.find((r) => r.id === reportId);
       if (existingReport) {
         setReport(existingReport);
-        reset({
+        form.reset({
            description: existingReport.description || "",
            type: existingReport.type,
            address: mockUser.address, 
@@ -102,8 +99,9 @@ export default function ReportFormPage() {
         }
       }
     }
-  // `reset` is intentionally omitted from the dependency array to prevent an infinite re-render loop.
-  // The form should only reset when the `reportId` changes.
+  // The dependency array only includes `reportId` and `isNew`. 
+  // `form.reset` is intentionally omitted to prevent an infinite re-render loop.
+  // The form should only reset when the report being viewed/edited changes.
   }, [isNew, reportId]);
 
 

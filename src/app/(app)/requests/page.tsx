@@ -60,21 +60,22 @@ import { useRouter } from "next/navigation"
  * It provides a table of requests with status badges and context-sensitive actions.
  */
 export default function RequestsPage() {
-  // State to manage the list of collection requests.
-  const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests)
-  const { toast } = useToast()
-  const router = useRouter()
+  // State to manage the list of collection requests. Initialized with mock data.
+  const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests);
+  const { toast } = useToast();
+  const router = useRouter();
 
   /**
    * Deletes a request from the list and shows a confirmation toast.
+   * In a real application, this would be an API call.
    * @param {string} id - The ID of the request to delete.
    */
   const deleteRequest = (id: string) => {
-    setRequests(prev => prev.filter(req => req.id !== id))
+    setRequests(prev => prev.filter(req => req.id !== id));
     toast({
       title: "Request Cancelled",
       description: "Your service request has been successfully cancelled.",
-    })
+    });
   }
 
   /**
@@ -85,7 +86,7 @@ export default function RequestsPage() {
     toast({
       title: "Request Replicated",
       description: `Scheduling a new pickup based on request #${request.id.substring(0, 7)}. Please set a new date.`,
-    })
+    });
     // This navigates to the form with query params to pre-fill it.
     router.push(`/requests/request/new?type=${request.type}`);
   }
@@ -98,15 +99,15 @@ export default function RequestsPage() {
   const getStatusVariant = (status: CollectionRequest["status"]) => {
     switch (status) {
       case "completed":
-        return "default"
+        return "default";
       case "in-progress":
-        return "secondary"
+        return "secondary";
       case "pending":
-        return "outline"
+        return "outline";
       case "cancelled":
-        return "destructive"
+        return "destructive";
       default:
-        return "default"
+        return "default";
     }
   }
 

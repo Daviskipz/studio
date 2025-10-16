@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -39,9 +40,20 @@ import { format } from "date-fns"
 import Image from "next/image"
 import Link from "next/link"
 
+/**
+ * ReportsPage component for displaying and managing general incident reports.
+ * This page filters out 'damaged-bin' reports, which are shown on a separate page.
+ */
 export default function ReportsPage() {
-  const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type !== 'damaged-bin'))
+  // The component's state is managed by filtering the static mock data.
+  // Using React.useState allows for dynamic updates like deleting a report.
+  const [reports, setReports] = React.useState<IncidentReport[]>(mockIncidentReports.filter(r => r.type !== 'damaged-bin'));
 
+  /**
+   * Handles deleting a report from the local state.
+   * In a real application, this would involve an API call.
+   * @param reportId - The ID of the report to delete.
+   */
   const handleDelete = (reportId: string) => {
     setReports(reports.filter(report => report.id !== reportId));
   }
@@ -105,7 +117,7 @@ export default function ReportsPage() {
                 </TableCell>
                 <TableCell className="max-w-[200px] truncate">{report.description}</TableCell>
                 <TableCell>
-                  {format(report.reportedAt, "MMM d, yyyy")}
+                  {format(new Date(report.reportedAt), "MMM d, yyyy")}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

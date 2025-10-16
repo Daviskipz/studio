@@ -43,7 +43,7 @@ import { useToast } from "@/hooks/use-toast"
  * RecyclingPage component for displaying and managing recycling pickup requests.
  */
 export default function RecyclingPage() {
-  // State to hold the list of recycling pickup requests.
+  // State to hold the list of recycling pickup requests, filtered from mock data.
   const [requests, setRequests] = React.useState<CollectionRequest[]>(mockCollectionRequests.filter(r => r.type === 'recycling'))
   const { toast } = useToast();
 
@@ -69,6 +69,7 @@ export default function RecyclingPage() {
 
   /**
    * Handles the deletion of a request and shows a confirmation toast.
+   * In a real-world app, this would trigger an API call.
    * @param {string} id - The ID of the request to delete.
    */
   const handleDelete = (id: string) => {
