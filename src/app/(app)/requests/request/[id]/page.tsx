@@ -100,28 +100,32 @@ export default function ServiceRequestFormPage() {
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  const defaultValues = isNew
-    ? {
-        type: defaultType || "waste",
-        address: mockUser.address,
-        timeSlot: "morning",
-        urgency: "standard",
-        materials: [],
-        quantity: "small",
-        date: new Date(),
-      }
-    : request
-    ? {
-        type: request.type,
-        urgency: request.urgency,
-        materials: request.materials,
-        quantity: request.quantity,
-        date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-        timeSlot: "morning", 
-        address: mockUser.address, 
-        specialInstructions: request.specialInstructions || "",
-      }
-    : {};
+  let defaultValues: Partial<RequestFormValues>;
+  if (isNew) {
+    defaultValues = {
+      type: defaultType || "waste",
+      address: mockUser.address,
+      timeSlot: "morning",
+      urgency: "standard",
+      materials: [],
+      quantity: "small",
+      date: new Date(),
+      specialInstructions: "",
+    };
+  } else if (request) {
+    defaultValues = {
+      type: request.type,
+      urgency: request.urgency,
+      materials: request.materials,
+      quantity: request.quantity,
+      date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
+      timeSlot: "morning", 
+      address: mockUser.address, 
+      specialInstructions: request.specialInstructions || "",
+    };
+  } else {
+      defaultValues = {};
+  }
   
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
@@ -443,3 +447,5 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+
+    

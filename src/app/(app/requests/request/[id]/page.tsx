@@ -99,7 +99,7 @@ export default function ServiceRequestFormPage() {
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
-  
+
   let defaultValues: Partial<RequestFormValues>;
   if (isNew) {
     defaultValues = {
