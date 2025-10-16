@@ -99,11 +99,10 @@ export default function ServiceRequestFormPage() {
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
-
-  let defaultValues: Partial<RequestFormValues>;
-
+  
+  let formDefaultValues: Partial<RequestFormValues>;
   if (isNew) {
-    defaultValues = {
+    formDefaultValues = {
       type: defaultType || "waste",
       address: mockUser.address,
       timeSlot: "morning",
@@ -114,7 +113,7 @@ export default function ServiceRequestFormPage() {
       specialInstructions: "",
     };
   } else if (request) {
-    defaultValues = {
+    formDefaultValues = {
       type: request.type,
       urgency: request.urgency,
       materials: request.materials,
@@ -125,12 +124,17 @@ export default function ServiceRequestFormPage() {
       specialInstructions: request.specialInstructions || "",
     };
   } else {
-      defaultValues = {};
+      formDefaultValues = {
+        type: 'waste',
+        address: '',
+        timeSlot: 'morning',
+        date: new Date(),
+      };
   }
   
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
-    defaultValues,
+    defaultValues: formDefaultValues,
     disabled: isViewMode,
   });
 
