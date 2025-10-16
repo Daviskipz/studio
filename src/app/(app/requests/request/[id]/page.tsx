@@ -98,34 +98,31 @@ export default function ServiceRequestFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
-  // Find the existing request if we are in edit/view mode.
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  // Set default values based on whether it's a new request or an existing one.
   const defaultValues = isNew 
-  ? {
-      type: defaultType || "waste",
-      address: mockUser.address,
-      timeSlot: "morning",
-      urgency: "standard",
-      materials: [],
-      quantity: "small",
-    }
-  : request ? {
-      type: request.type,
-      urgency: request.urgency,
-      materials: request.materials,
-      quantity: request.quantity,
-      date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-      timeSlot: "morning", // This would come from the existing request in a real app
-      address: mockUser.address, // This would come from the existing request
-      specialInstructions: request.specialInstructions || "",
-  } : {};
+    ? {
+        type: defaultType || "waste",
+        address: mockUser.address,
+        timeSlot: "morning",
+        urgency: "standard",
+        materials: [],
+        quantity: "small",
+      }
+    : request ? {
+        type: request.type,
+        urgency: request.urgency,
+        materials: request.materials,
+        quantity: request.quantity,
+        date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
+        timeSlot: "morning", // This would come from the existing request in a real app
+        address: mockUser.address, // This would come from the existing request
+        specialInstructions: request.specialInstructions || "",
+    } : {};
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
     defaultValues,
-    // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
 
@@ -443,5 +440,3 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
-
-    
