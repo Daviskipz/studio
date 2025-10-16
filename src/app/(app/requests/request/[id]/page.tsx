@@ -120,11 +120,12 @@ export default function ServiceRequestFormPage() {
       materials: request.materials,
       quantity: request.quantity,
       date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-      timeSlot: "morning", 
-      address: mockUser.address, 
+      timeSlot: "morning", // Assuming a default, adjust if available in data
+      address: mockUser.address, // Assuming user's address is the default
       specialInstructions: request.specialInstructions || "",
     };
   } else {
+      // Fallback for an invalid ID, though a 404 page would be better in a real app
       formDefaultValues = {
         type: 'waste',
         address: '',
@@ -453,5 +454,3 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
-
-    

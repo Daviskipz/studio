@@ -101,6 +101,7 @@ export default function ServiceRequestFormPage() {
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
   let defaultValues: Partial<RequestFormValues>;
+
   if (isNew) {
     defaultValues = {
       type: defaultType || "waste",
@@ -119,12 +120,18 @@ export default function ServiceRequestFormPage() {
       materials: request.materials,
       quantity: request.quantity,
       date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-      timeSlot: "morning", 
-      address: mockUser.address, 
+      timeSlot: "morning", // Assuming a default, adjust if available in data
+      address: mockUser.address, // Assuming user's address is the default
       specialInstructions: request.specialInstructions || "",
     };
   } else {
-      defaultValues = {};
+      // Fallback for an invalid ID, though a 404 page would be better in a real app
+      defaultValues = {
+        type: 'waste',
+        address: '',
+        timeSlot: 'morning',
+        date: new Date(),
+      };
   }
   
   const form = useForm<RequestFormValues>({
@@ -217,7 +224,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a reason" />
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="standard">Standard Full</SelectItem>
@@ -239,7 +246,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select bin location" />
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="curbside">Standard Curb Position</SelectItem>
@@ -312,7 +319,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select quantity"/>
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="small">1 Bin/Bag</SelectItem>
@@ -447,5 +454,3 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
-
-    
