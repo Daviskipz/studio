@@ -1,0 +1,278 @@
+/**
+ * @file Firebase Security Rules for EcoTrack Application
+ *
+ * @description This ruleset enforces a strict user-ownership model for most data,
+ *   with all user-generated content nested under their respective user ID.
+ *
+ * @dataStructure
+ *   - /users/{userId}: Stores user profile information. Only the user can access their own profile.
+ *   - /users/{userId}/binEmptyingRequests/{binEmptyingRequestId}: Stores bin emptying requests. Only the user can manage their requests.
+ *   - /users/{userId}/illegalDumpingReports/{illegalDumpingReportId}: Stores illegal dumping reports. Only the user can manage their reports.
+ *   - /users/{userId}/damagedBinReports/{damagedBinReportId}: Stores damaged bin reports. Only the user can manage their reports.
+ *   - /users/{userId}/recyclingPickupRequests/{recyclingPickupRequestId}: Stores recycling pickup requests. Only the user can manage their requests.
+ *   - /users/{userId}/feedback/{feedbackId}: Stores feedback submitted by the user. Only the user can manage their feedback.
+ *   - /users/{userId}/notifications/{notificationId}: Stores notifications for a specific user.
+ *   - /collectionHistory/{collectionHistoryId}: Stores historical data about waste collections. Write access is denied, read access is allowed.
+ *
+ * @keySecurityDecisions
+ *   - User data is strictly private; listing all users is disallowed.
+ *   - Write access to collectionHistory is disallowed to prevent unauthorized modification of historical records.
+ *   - All user-owned data enforces that the `userId` in the document matches the path.
+ *
+ * @denormalizationForAuthorization
+ *   - The rules rely on path-based ownership (e.g., /users/{userId}/...) to avoid costly `get()` calls
+ *     to determine ownership. The `userId` is duplicated within documents, allowing it to be validated
+ *     against the path during `create` operations and ensuring that it remains immutable on `update` operations.
+ *
+ * @structuralSegregation
+ *   - User-specific data (reports, requests, feedback) is stored in private subcollections under each user's
+ *     document. Public data (if any) would be stored in top-level collections without user ID segregation,
+ *     but this is not present in the current schema.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profiles. Only the user can read and write their own profile.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' creates their profile.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.id: 'user123'
+     * @allow (get) User with ID 'user123' reads their profile.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create a profile for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.id: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's profile.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure bin emptying requests. Only the user can manage their own requests.
+     * @path /users/{userId}/binEmptyingRequests/{binEmptyingRequestId}
+     * @allow (create) User with ID 'user123' creates a bin emptying request.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their bin emptying request.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create a bin emptying request for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's bin emptying request.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/binEmptyingRequests/{binEmptyingRequestId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure illegal dumping reports. Only the user can manage their own reports.
+     * @path /users/{userId}/illegalDumpingReports/{illegalDumpingReportId}
+     * @allow (create) User with ID 'user123' creates an illegal dumping report.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their illegal dumping report.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create an illegal dumping report for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's illegal dumping report.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/illegalDumpingReports/{illegalDumpingReportId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure damaged bin reports. Only the user can manage their own reports.
+     * @path /users/{userId}/damagedBinReports/{damagedBinReportId}
+     * @allow (create) User with ID 'user123' creates a damaged bin report.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their damaged bin report.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create a damaged bin report for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's damaged bin report.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/damagedBinReports/{damagedBinReportId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure recycling pickup requests. Only the user can manage their own requests.
+     * @path /users/{userId}/recyclingPickupRequests/{recyclingPickupRequestId}
+     * @allow (create) User with ID 'user123' creates a recycling pickup request.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their recycling pickup request.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create a recycling pickup request for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's recycling pickup request.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/recyclingPickupRequests/{recyclingPickupRequestId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure feedback submissions. Only the user can manage their own feedback.
+     * @path /users/{userId}/feedback/{feedbackId}
+     * @allow (create) User with ID 'user123' submits feedback.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their feedback.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to submit feedback for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's feedback.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/feedback/{feedbackId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure collection history. Read access is allowed for all, but writes are strictly forbidden.
+     * @path /collectionHistory/{collectionHistoryId}
+     * @allow (get) Any user can read collection history data.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) No one can create collection history entries.
+     *   - request.auth.uid: 'user123'
+     * @deny (update) No one can update collection history entries.
+     *   - request.auth.uid: 'user123'
+     * @deny (delete) No one can delete collection history entries.
+     *   - request.auth.uid: 'user123'
+     * @principle Restricts write access to collectionHistory to prevent unauthorized modification.
+     */
+    match /collectionHistory/{collectionHistoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+     /**
+     * @description Secure notifications. Only the user can manage their own notifications.
+     * @path /users/{userId}/notifications/{notificationId}
+     * @allow (create) User with ID 'user123' creates a notification.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user123'
+     * @allow (get) User with ID 'user123' reads their notification.
+     *   - request.auth.uid: 'user123'
+     * @deny (create) User with ID 'user123' tries to create a notification for 'user456'.
+     *   - request.auth.uid: 'user123'
+     *   - request.resource.data.userId: 'user456'
+     * @deny (update) User with ID 'user123' tries to update someone else's notification.
+     *   - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes; restricts access to a user's own data.
+     */
+    match /users/{userId}/notifications/{notificationId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

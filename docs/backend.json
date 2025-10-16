@@ -1,0 +1,458 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the EcoTrack system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "User's address."
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    },
+    "BinEmptyingRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BinEmptyingRequest",
+      "type": "object",
+      "description": "Represents a request to empty a bin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BinEmptyingRequest entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N BinEmptyingRequest)"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the bin to be emptied (e.g., GPS coordinates or address)."
+        },
+        "requestDate": {
+          "type": "string",
+          "description": "Date and time the request was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the request (e.g., pending, in progress, completed, cancelled)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "location",
+        "requestDate",
+        "status"
+      ]
+    },
+    "IllegalDumpingReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IllegalDumpingReport",
+      "type": "object",
+      "description": "Represents a report of illegal dumping.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IllegalDumpingReport entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N IllegalDumpingReport)"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location where the illegal dumping occurred."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL of the photo evidence.",
+          "format": "uri"
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "Date and time the report was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the report (e.g., open, resolved, duplicate)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "location",
+        "photoUrl",
+        "reportDate",
+        "status"
+      ]
+    },
+    "DamagedBinReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DamagedBinReport",
+      "type": "object",
+      "description": "Represents a report of a damaged bin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DamagedBinReport entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N DamagedBinReport)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the damage."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL of the photo of the damaged bin.",
+          "format": "uri"
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "Date and time the report was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the report (e.g., open, repaired)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "description",
+        "photoUrl",
+        "reportDate",
+        "status"
+      ]
+    },
+    "RecyclingPickupRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RecyclingPickupRequest",
+      "type": "object",
+      "description": "Represents a request for recycling pickup.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RecyclingPickupRequest entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N RecyclingPickupRequest)"
+        },
+        "pickupDate": {
+          "type": "string",
+          "description": "Scheduled date and time for the pickup.",
+          "format": "date-time"
+        },
+        "materials": {
+          "type": "array",
+          "description": "List of materials to be picked up (e.g., plastic, paper, metal).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the request (e.g., scheduled, completed, cancelled)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "pickupDate",
+        "materials",
+        "status"
+      ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents user feedback on the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Feedback entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Feedback)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The feedback message."
+        },
+        "rating": {
+          "type": "number",
+          "description": "User's rating (e.g., 1-5 stars)."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "Date and time the feedback was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "message",
+        "rating",
+        "submissionDate"
+      ]
+    },
+    "CollectionHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CollectionHistory",
+      "type": "object",
+      "description": "Represents the history of waste collections.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CollectionHistory entity."
+        },
+        "binEmptyingRequestId": {
+          "type": "string",
+          "description": "Reference to BinEmptyingRequest. (Relationship: BinEmptyingRequest 1:N CollectionHistory)"
+        },
+        "collectionDate": {
+          "type": "string",
+          "description": "Date and time the collection occurred.",
+          "format": "date-time"
+        },
+        "collectorId": {
+          "type": "string",
+          "description": "Identifier of the collector who performed the collection."
+        }
+      },
+      "required": [
+        "id",
+        "binEmptyingRequestId",
+        "collectionDate",
+        "collectorId"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification for the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The notification message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time the notification was created.",
+          "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of notification, ex. request update, report update, etc."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "message",
+        "timestamp",
+        "type"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data. Path-based ownership ensures only the user can access their data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/binEmptyingRequests/{binEmptyingRequestId}",
+        "definition": {
+          "entityName": "BinEmptyingRequest",
+          "schema": {
+            "$ref": "#/backend/entities/BinEmptyingRequest"
+          },
+          "description": "Stores bin emptying requests for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "binEmptyingRequestId",
+              "description": "The unique identifier for the bin emptying request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/illegalDumpingReports/{illegalDumpingReportId}",
+        "definition": {
+          "entityName": "IllegalDumpingReport",
+          "schema": {
+            "$ref": "#/backend/entities/IllegalDumpingReport"
+          },
+          "description": "Stores illegal dumping reports submitted by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "illegalDumpingReportId",
+              "description": "The unique identifier for the illegal dumping report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/damagedBinReports/{damagedBinReportId}",
+        "definition": {
+          "entityName": "DamagedBinReport",
+          "schema": {
+            "$ref": "#/backend/entities/DamagedBinReport"
+          },
+          "description": "Stores damaged bin reports submitted by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "damagedBinReportId",
+              "description": "The unique identifier for the damaged bin report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/recyclingPickupRequests/{recyclingPickupRequestId}",
+        "definition": {
+          "entityName": "RecyclingPickupRequest",
+          "schema": {
+            "$ref": "#/backend/entities/RecyclingPickupRequest"
+          },
+          "description": "Stores recycling pickup requests made by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "recyclingPickupRequestId",
+              "description": "The unique identifier for the recycling pickup request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "Stores feedback submitted by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier for the feedback."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/collectionHistory/{collectionHistoryId}",
+        "definition": {
+          "entityName": "CollectionHistory",
+          "schema": {
+            "$ref": "#/backend/entities/CollectionHistory"
+          },
+          "description": "Stores waste collection history.",
+          "params": [
+            {
+              "name": "collectionHistoryId",
+              "description": "The unique identifier for the collection history."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique identifier for the notification."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage data for the EcoTrack application, focusing on user-generated requests and reports. The core principle is Authorization Independence, achieved through path-based ownership and denormalization where necessary. The structure supports the required QAPs by segregating data based on ownership and access control requirements.\n\n*   **Users:** User profiles are stored under `/users/{userId}`. This path-based ownership simplifies security rules, ensuring only the user can access their own profile data.\n*   **User-Generated Content:** BinEmptyingRequests, IllegalDumpingReports, DamagedBinReports, RecyclingPickupRequests, Feedback and Notifications are stored as subcollections under `/users/{userId}`. This ensures that only the user can create, read, update, and delete their own requests and reports.\n*   **CollectionHistory:** The `collectionHistory` collection stores historical data about waste collections, associated with specific `BinEmptyingRequest` IDs. Since this entity relates to `BinEmptyingRequest` 1:N, it is stored directly. This ensures that the collection history is linked with a waste collection request.\n\nThis design eliminates the need for complex `get()` calls in security rules, enabling atomic operations and enhancing security and debuggability. Segregation of data based on ownership and access requirements also supports secure `list` operations (QAPs)."
+  }
+}
