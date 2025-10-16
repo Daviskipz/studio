@@ -143,7 +143,7 @@ export default function ServiceRequestFormPage() {
         });
       }
     }
-  }, [isNew, requestId]);
+  }, [isNew, requestId, reset]);
 
   /**
    * Handles form submission, logs the data, and navigates back to the appropriate list.
@@ -157,7 +157,7 @@ export default function ServiceRequestFormPage() {
         isNew ? "scheduled" : "updated"
       } successfully.`,
     });
-    router.push("/requests");
+    router.push(watchType === 'recycling' ? "/recycling" : "/requests");
   }
 
   // Dynamically set page title and description based on the mode.
