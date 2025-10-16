@@ -34,7 +34,6 @@ import { useToast } from "@/hooks/use-toast";
 import { mockIncidentReports, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { IncidentReport } from "@/lib/types";
 import { Upload, X } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -62,15 +61,14 @@ export default function ReportFormPage() {
   const searchParams = useSearchParams();
   const reportId = params.id as string;
   
-  // Determine form mode: new, edit, or view.
   const isNew = reportId === "new";
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
-
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
-
+  
   // Find the existing report if we are in edit/view mode.
   const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
+
+  const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
   
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -90,20 +88,11 @@ export default function ReportFormPage() {
           landmark: report.landmark || "",
           severity: report.severity
         }
-      : undefined,
-    // The entire form is disabled if in view mode.
+      : {},
     disabled: isViewMode,
   });
 
   const { setValue } = form;
-
-  // Set image preview if editing an existing report with an image
-  useState(() => {
-    if (report?.imageUrl) {
-        setPreviewImage(report.imageUrl);
-    }
-  });
-
 
   /**
    * Handles form submission.
@@ -143,7 +132,6 @@ export default function ReportFormPage() {
     setValue("photo", null);
   }
 
-  // Dynamically generate page titles and descriptions based on the current mode.
   const pageTitle = isViewMode 
     ? `View Report: #${report?.id?.substring(0, 7)}` 
     : isNew 
@@ -314,4 +302,3 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-    

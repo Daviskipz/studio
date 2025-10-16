@@ -34,7 +34,6 @@ import { useToast } from "@/hooks/use-toast";
 import { mockIncidentReports, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { IncidentReport } from "@/lib/types";
 import { Upload, X } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";

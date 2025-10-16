@@ -40,7 +40,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { mockCollectionRequests, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { CollectionRequest } from "@/lib/types";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
@@ -100,50 +99,38 @@ export default function ServiceRequestFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
-  // State to hold the original request data when editing.
-  const [request, setRequest] = useState<CollectionRequest | undefined>(undefined);
+  // Find the existing request if we are in edit/view mode.
+  const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
-    defaultValues: {
-      type: defaultType || "waste",
-      address: mockUser.address,
-      timeSlot: "morning",
-      urgency: "standard",
-      materials: [],
-      quantity: "small",
-    },
+    // Set default values based on whether it's a new request or an existing one.
+    defaultValues: isNew 
+      ? {
+          type: defaultType || "waste",
+          address: mockUser.address,
+          timeSlot: "morning",
+          urgency: "standard",
+          materials: [],
+          quantity: "small",
+        }
+      : request ? {
+          type: request.type,
+          urgency: request.urgency,
+          materials: request.materials,
+          quantity: request.quantity,
+          date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
+          timeSlot: "morning", // This would come from the existing request in a real app
+          address: mockUser.address, // This would come from the existing request
+          specialInstructions: request.specialInstructions || "",
+      } : undefined,
     // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
 
-  const { watch, reset } = form;
+  const { watch } = form;
   // Watch for changes in the 'type' field to conditionally render other fields.
   const watchType = watch("type");
-
-  /**
-   * Effect to fetch and populate form data if editing or viewing an existing request.
-   * It runs when the component mounts or when the `requestId` or `isNew` status changes.
-   */
-  useEffect(() => {
-    if (!isNew && requestId) {
-      const existingRequest = mockCollectionRequests.find((r) => r.id === requestId);
-      if (existingRequest) {
-        setRequest(existingRequest);
-        // Reset the form with data from the existing request.
-        reset({
-          type: existingRequest.type,
-          urgency: existingRequest.urgency,
-          materials: existingRequest.materials,
-          quantity: existingRequest.quantity,
-          date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : new Date(),
-          timeSlot: "morning", // This would come from the existing request in a real app
-          address: mockUser.address, // This would come from the existing request
-          specialInstructions: "", // This would come from the existing request
-        });
-      }
-    }
-  }, [isNew, requestId, reset]);
 
   /**
    * Handles form submission, logs the data, and navigates back to the appropriate list.
@@ -194,7 +181,7 @@ export default function ServiceRequestFormPage() {
                     <FormLabel>Service Type</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      value={field.value}
                       disabled={field.disabled || !isNew}
                     >
                       <FormControl>
@@ -221,7 +208,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Urgency/Reason</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a reason" />
@@ -243,7 +230,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Bin Location</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select bin location" />
@@ -316,7 +303,7 @@ export default function ServiceRequestFormPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Quantity (Optional)</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={field.disabled}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select quantity"/>
@@ -389,7 +376,7 @@ export default function ServiceRequestFormPage() {
                   render={({ field }) => (
                     <FormItem>
                         <FormLabel>Time Window</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={field.disabled}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={field.disabled}>
                             <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select a time window" />
