@@ -40,7 +40,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { mockCollectionRequests, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { CollectionRequest } from "@/lib/types";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -101,29 +100,31 @@ export default function ServiceRequestFormPage() {
 
   // Find the existing request if we are in edit/view mode.
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
+  
+  // Set default values based on whether it's a new request or an existing one.
+  const defaultValues = isNew 
+  ? {
+      type: defaultType || "waste",
+      address: mockUser.address,
+      timeSlot: "morning",
+      urgency: "standard",
+      materials: [],
+      quantity: "small",
+    }
+  : request ? {
+      type: request.type,
+      urgency: request.urgency,
+      materials: request.materials,
+      quantity: request.quantity,
+      date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
+      timeSlot: "morning", // This would come from the existing request in a real app
+      address: mockUser.address, // This would come from the existing request
+      specialInstructions: request.specialInstructions || "",
+  } : {};
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
-    // Set default values based on whether it's a new request or an existing one.
-    defaultValues: isNew 
-      ? {
-          type: defaultType || "waste",
-          address: mockUser.address,
-          timeSlot: "morning",
-          urgency: "standard",
-          materials: [],
-          quantity: "small",
-        }
-      : request ? {
-          type: request.type,
-          urgency: request.urgency,
-          materials: request.materials,
-          quantity: request.quantity,
-          date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
-          timeSlot: "morning", // This would come from the existing request in a real app
-          address: mockUser.address, // This would come from the existing request
-          specialInstructions: request.specialInstructions || "",
-      } : undefined,
+    defaultValues,
     // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });

@@ -65,11 +65,11 @@ export default function ReportFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
 
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
-  
   // Find the existing report if we are in edit/view mode.
   const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
-
+  
+  const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
+  
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     // Set default values based on whether it's a new report or an existing one.
@@ -93,13 +93,6 @@ export default function ReportFormPage() {
   });
 
   const { setValue } = form;
-
-  // Set image preview if editing an existing report with an image
-  useState(() => {
-    if (report?.imageUrl) {
-        setPreviewImage(report.imageUrl);
-    }
-  });
 
   /**
    * Handles form submission.
@@ -309,5 +302,3 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-
-    

@@ -70,25 +70,26 @@ export default function ReportFormPage() {
 
   const [previewImage, setPreviewImage] = useState<string | null>(report?.imageUrl || null);
   
+  const defaultValues = isNew 
+  ? {
+      type: defaultType,
+      description: "",
+      address: mockUser.address,
+      landmark: "",
+    }
+  : report
+  ? {
+      description: report.description || "",
+      type: report.type,
+      address: mockUser.address, 
+      landmark: report.landmark || "",
+      severity: report.severity
+    }
+  : {};
+
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
-    // Set default values based on whether it's a new report or an existing one.
-    defaultValues: isNew 
-      ? {
-          type: defaultType,
-          description: "",
-          address: mockUser.address,
-          landmark: "",
-        }
-      : report
-      ? {
-          description: report.description || "",
-          type: report.type,
-          address: mockUser.address, 
-          landmark: report.landmark || "",
-          severity: report.severity
-        }
-      : {},
+    defaultValues,
     disabled: isViewMode,
   });
 
@@ -302,3 +303,5 @@ export default function ReportFormPage() {
     </Card>
   );
 }
+
+    
