@@ -191,7 +191,7 @@ export default function ReportFormPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a severity level" />
-                          </Trigger>
+                          </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="low">Low</SelectItem>

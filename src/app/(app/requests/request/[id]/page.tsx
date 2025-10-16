@@ -240,7 +240,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select bin location" />
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="curbside">Standard Curb Position</SelectItem>
@@ -313,7 +313,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select quantity"/>
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="small">1 Bin/Bag</SelectItem>
