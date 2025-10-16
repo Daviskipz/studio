@@ -78,8 +78,8 @@ export default function ReportFormPage() {
       }
     : report
     ? {
-        description: report.description || "",
         type: report.type,
+        description: report.description || "",
         address: mockUser.address, 
         landmark: report.landmark || "",
         severity: report.severity,

@@ -100,7 +100,7 @@ export default function ServiceRequestFormPage() {
 
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
-  const defaultValues: Partial<RequestFormValues> = isNew
+  const defaultValues = isNew
     ? {
         type: defaultType || "waste",
         address: mockUser.address,
@@ -122,7 +122,7 @@ export default function ServiceRequestFormPage() {
         address: mockUser.address, // This would come from the existing request
         specialInstructions: request.specialInstructions || "",
     } : {};
-
+  
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
     defaultValues,
@@ -443,5 +443,3 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
-
-    
