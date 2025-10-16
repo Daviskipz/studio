@@ -101,6 +101,7 @@ export default function ServiceRequestFormPage() {
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
 
   let defaultValues: Partial<RequestFormValues>;
+
   if (isNew) {
     defaultValues = {
       type: defaultType || "waste",
@@ -217,7 +218,7 @@ export default function ServiceRequestFormPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a reason" />
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="standard">Standard Full</SelectItem>
