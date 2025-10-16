@@ -101,6 +101,7 @@ export default function ServiceRequestFormPage() {
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
   
   let formDefaultValues: Partial<RequestFormValues>;
+
   if (isNew) {
     formDefaultValues = {
       type: defaultType || "waste",
