@@ -33,7 +33,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { mockIncidentReports, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { IncidentReport } from "@/lib/types";
 import { Upload, X } from "lucide-react";
 import Image from "next/image";
@@ -67,41 +67,42 @@ export default function ReportFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as ReportFormValues["type"] || "overflowing-bin";
 
-  const [report, setReport] = useState<IncidentReport | undefined>(undefined);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
+  // Find the existing report if we are in edit/view mode.
+  const report = isNew ? undefined : mockIncidentReports.find((r) => r.id === reportId);
+  
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
-    defaultValues: {
-        type: defaultType,
-        description: "",
-        address: mockUser.address,
-        landmark: "",
-    },
+    // Set default values based on whether it's a new report or an existing one.
+    defaultValues: isNew 
+      ? {
+          type: defaultType,
+          description: "",
+          address: mockUser.address,
+          landmark: "",
+        }
+      : report
+      ? {
+          description: report.description || "",
+          type: report.type,
+          address: mockUser.address, 
+          landmark: report.landmark || "",
+          severity: report.severity
+        }
+      : undefined,
     // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
-  
-  const { reset } = form;
 
-  // Effect to fetch and populate form with existing report data when editing or viewing.
-  useEffect(() => {
-    if (!isNew && reportId) {
-      const existingReport = mockIncidentReports.find((r) => r.id === reportId);
-      if (existingReport) {
-        setReport(existingReport);
-        reset({
-           description: existingReport.description || "",
-           type: existingReport.type,
-           address: mockUser.address, 
-           landmark: "" 
-        });
-        if (existingReport.imageUrl) {
-          setPreviewImage(existingReport.imageUrl);
-        }
-      }
+  const { setValue } = form;
+
+  // Set image preview if editing an existing report with an image
+  useState(() => {
+    if (report?.imageUrl) {
+        setPreviewImage(report.imageUrl);
     }
-  }, [isNew, reportId, reset]);
+  });
 
 
   /**
@@ -128,7 +129,7 @@ export default function ReportFormPage() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result as string);
-        form.setValue("photo", file);
+        setValue("photo", file);
       };
       reader.readAsDataURL(file);
     }
@@ -139,7 +140,7 @@ export default function ReportFormPage() {
    */
   const removeImage = () => {
     setPreviewImage(null);
-    form.setValue("photo", null);
+    setValue("photo", null);
   }
 
   // Dynamically generate page titles and descriptions based on the current mode.
@@ -175,7 +176,7 @@ export default function ReportFormPage() {
                       <FormLabel>Incident Type</FormLabel>
                       <Select
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                         disabled={field.disabled}
                       >
                         <FormControl>
@@ -203,7 +204,7 @@ export default function ReportFormPage() {
                       <FormLabel>Severity (Optional)</FormLabel>
                       <Select
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                         disabled={field.disabled}
                       >
                         <FormControl>
@@ -272,7 +273,7 @@ export default function ReportFormPage() {
                 <FormField
                     control={form.control}
                     name="photo"
-                    render={({ field }) => (
+                    render={() => (
                     <FormItem>
                         <FormLabel htmlFor="photo-upload" className={cn("border-2 border-dashed border-muted rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary", { 'hidden': previewImage, 'pointer-events-none': isViewMode })}>
                             <Upload className="h-8 w-8 text-muted-foreground" />
@@ -313,5 +314,4 @@ export default function ReportFormPage() {
     </Card>
   );
 }
-
     

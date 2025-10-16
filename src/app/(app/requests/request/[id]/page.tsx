@@ -40,7 +40,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { mockCollectionRequests, mockUser } from "@/lib/data";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { CollectionRequest } from "@/lib/types";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
@@ -100,11 +99,12 @@ export default function ServiceRequestFormPage() {
   const isViewMode = searchParams.get("view") === "true";
   const defaultType = searchParams.get("type") as "waste" | "recycling" | undefined;
 
-  // Find the original request if in edit/view mode
+  // Find the existing request if we are in edit/view mode.
   const request = isNew ? undefined : mockCollectionRequests.find((r) => r.id === requestId);
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
+    // Set default values based on whether it's a new request or an existing one.
     defaultValues: isNew 
       ? {
           type: defaultType || "waste",
@@ -122,38 +122,15 @@ export default function ServiceRequestFormPage() {
           date: request.scheduledFor ? new Date(request.scheduledFor) : new Date(),
           timeSlot: "morning", // This would come from the existing request in a real app
           address: mockUser.address, // This would come from the existing request
-          specialInstructions: "", // This would come from the existing request
+          specialInstructions: request.specialInstructions || "",
       } : undefined,
     // The entire form is disabled if in view mode.
     disabled: isViewMode,
   });
 
-  const { watch, reset } = form;
+  const { watch } = form;
   // Watch for changes in the 'type' field to conditionally render other fields.
   const watchType = watch("type");
-
-  /**
-   * Effect to populate form data if editing or viewing an existing request.
-   * It runs when the component mounts or when the `requestId` changes.
-   */
-  useEffect(() => {
-    if (!isNew && requestId) {
-      const existingRequest = mockCollectionRequests.find((r) => r.id === requestId);
-      if (existingRequest) {
-        // Reset the form with data from the existing request.
-        reset({
-          type: existingRequest.type,
-          urgency: existingRequest.urgency,
-          materials: existingRequest.materials,
-          quantity: existingRequest.quantity,
-          date: existingRequest.scheduledFor ? new Date(existingRequest.scheduledFor) : new Date(),
-          timeSlot: "morning", // This would come from the existing request in a real app
-          address: mockUser.address, // This would come from the existing request
-          specialInstructions: "", // This would come from the existing request
-        });
-      }
-    }
-  }, [isNew, requestId]);
 
   /**
    * Handles form submission, logs the data, and navigates back to the appropriate list.
@@ -465,3 +442,5 @@ export default function ServiceRequestFormPage() {
     </Card>
   );
 }
+
+    

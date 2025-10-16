@@ -31,12 +31,14 @@ export type CollectionRequest = {
 
   // Fields specific to waste requests
   urgency?: 'standard' | 'overflowing' | 'bulk';
+  binLocation?: string;
 
   // Common fields for all request types
   status: 'pending' | 'in-progress' | 'completed' | 'cancelled';
   requestedAt: string; // Using ISO string to prevent hydration errors
   lastCollectionDate?: string; // Using ISO string
   scheduledFor?: string; // Using ISO string
+  specialInstructions?: string;
 };
 
 /**
@@ -51,6 +53,8 @@ export type IncidentReport = {
   imageUrl?: string;
   status: 'unresolved' | 'resolved';
   reportedAt: string; // Using ISO string to prevent hydration errors
+  severity?: 'low' | 'medium' | 'high';
+  landmark?: string;
 };
 
 /**
@@ -96,3 +100,5 @@ export type Truck = {
   location: { lat: number; lng: number };
   status: 'active' | 'inactive' | 'en-route';
 };
+
+    
